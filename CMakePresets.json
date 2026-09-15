@@ -290,6 +290,30 @@
             }
         },
         {
+            "name": "LVBS_AMD64_GCC_Debug",
+            "displayName": "LVBS AMD64 GCC Debug",
+            "inherits": "base-linux",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_C_COMPILER": "gcc",
+                "CMAKE_CXX_COMPILER": "g++",
+                "SYMCRYPT_TARGET_ARCH": "AMD64",
+                "SYMCRYPT_OPTEE": "ON"
+            }
+        },
+        {
+            "name": "LVBS_AMD64_GCC_Release",
+            "displayName": "LVBS AMD64 GCC Release",
+            "inherits": "base-linux",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+                "CMAKE_C_COMPILER": "gcc",
+                "CMAKE_CXX_COMPILER": "g++",
+                "SYMCRYPT_TARGET_ARCH": "AMD64",
+                "SYMCRYPT_OPTEE": "ON"
+            }
+        },
+        {
             "name": "macOS_AMD64_Debug",
             "displayName": "macOS AMD64 Debug (No ASM, No FIPS)",
             "inherits": "base-macos",
@@ -548,6 +572,18 @@
         {
             "name": "OPTEE_ARM64_Cross_GCC_Release",
             "configurePreset": "OPTEE_ARM64_Cross_GCC_Release",
+            "inherits": "base-build",
+            "targets": "symcrypt_optee"
+        },
+        {
+            "name": "LVBS_AMD64_GCC_Debug",
+            "configurePreset": "LVBS_AMD64_GCC_Debug",
+            "inherits": "base-build",
+            "targets": "symcrypt_optee"
+        },
+        {
+            "name": "LVBS_AMD64_GCC_Release",
+            "configurePreset": "LVBS_AMD64_GCC_Release",
             "inherits": "base-build",
             "targets": "symcrypt_optee"
         },
