@@ -40,6 +40,10 @@
 #error Unknown CPU pointer size
 #endif
 
+#ifndef SYMCRYPT_DEBUG_INTEGRITY
+#define SYMCRYPT_DEBUG_INTEGRITY (0)
+#endif
+
 #if SYMCRYPT_DEBUG_INTEGRITY
 #include <stdio.h>
 

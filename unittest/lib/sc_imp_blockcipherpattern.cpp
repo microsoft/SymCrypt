@@ -70,7 +70,7 @@ BlockCipherImp<ImpXxx, AlgXxx, ModeXxx>::setKey( PCBYTE pbKey, SIZE_T cbKey )
 {
     SYMCRYPT_ERROR e;
 
-#if ALG_Rc2SetKeyOverride
+#ifdef ALG_Rc2SetKeyOverride
     //
     // An ugly hack, we re-map the RC2 key expansion to use the global key size variable.
     //

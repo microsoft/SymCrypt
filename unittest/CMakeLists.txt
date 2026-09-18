@@ -146,6 +146,8 @@ if(SYMCRYPT_SYMCRUST MATCHES "ON")
   # When building with experimental SymCRust implementations, some
   # implementation-specific tests need to be disabled/changed
   add_compile_definitions(SYMCRUST_EXPERIMENTAL_BUILD=1)
+else()
+  add_compile_definitions(SYMCRUST_EXPERIMENTAL_BUILD=0)
 endif()
 
 include_directories(inc)

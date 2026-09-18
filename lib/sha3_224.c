@@ -31,7 +31,7 @@ const PCSYMCRYPT_HASH SymCryptSha3_224Algorithm = &SymCryptSha3_224Algorithm_def
 // SymCryptSha3_224
 //
 
-#ifndef SYMCRUST_EXPERIMENTAL_BUILD
+#if !SYMCRUST_EXPERIMENTAL_BUILD
 
 #define ALG     SHA3_224
 #define Alg     Sha3_224

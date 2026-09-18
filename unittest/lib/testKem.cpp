@@ -4,7 +4,7 @@
 
 #include "precomp.h"
 
-#if SYMCRUST_EXPERIMENTAL_BUILD == 0
+#if !SYMCRUST_EXPERIMENTAL_BUILD
 ////////////////////////////////////////////////
 // SymCrypt-specific testing
 ////////////////////////////////////////////////
@@ -310,7 +310,7 @@ testMlKemArithmetic()
         }
     }
 }
-#endif
+#endif // SYMCRUST_EXPERIMENTAL_BUILD
 
 ////////////////////////////////////////////////
 // Multi-implementation testing
@@ -1640,7 +1640,7 @@ testKem()
 
         testMlKemKats();
 
-        #if SYMCRUST_EXPERIMENTAL_BUILD == 0
+        #if !SYMCRUST_EXPERIMENTAL_BUILD
             testMlKemArithmetic();
         #endif
 

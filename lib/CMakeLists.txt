@@ -408,6 +408,9 @@ if(CMAKE_C_COMPILER_ID MATCHES "Clang|GNU")
 endif()
 
 if(NOT WIN32)
+    # Best effort to be clean for -Wundef to prevent regressions in callers who specify it
+    add_compile_options(-Wundef)
+
     if (SYMCRYPT_STACK_PROTECTION)
         # Mitigate stack buffer overruns, and stack clash attacks
         add_compile_options(-fstack-protector-strong)
@@ -450,6 +453,7 @@ include_directories(${SYMCRYPT_SOURCE_DIR}/inc)
 
 if(NOT SYMCRYPT_SYMCRUST MATCHES "ON")
     add_library(symcrypt_mlkem STATIC mlkem.c mlkem_primitives.c)
+    add_compile_definitions(SYMCRUST_EXPERIMENTAL_BUILD=0)
 else()
     add_subdirectory(rust)
     add_library(symcrypt_mlkem ALIAS symcrust)

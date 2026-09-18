@@ -1801,7 +1801,7 @@ RngSp800_90Imp<ImpXxx, AlgAesCtrF142>::generate(  _Out_writes_( cbData ) PBYTE p
     ScShimSymCryptRngAesFips140_2Generate( &state.state, pbData, cbData );
 }
 
-#if IMP_UseSymCryptRandom
+#ifdef IMP_UseSymCryptRandom
 ///////////////////////////////////////////////////////
 // Dynamic Random
 //
@@ -3515,7 +3515,7 @@ sc_RsaKeyPerf<ImpXxx>( PBYTE buf1, PBYTE buf2, SIZE_T keySize, UINT32 generateFl
 
     buf2[0] = 0;
     // Don't fill it up so that it is smaller than the modulus
-#if IMP_UseSymCryptRandom
+#ifdef IMP_UseSymCryptRandom
     ScShimSymCryptRandom( buf2 + 1, keySize - 1 );
 #else
     scError = ScShimSymCryptCallbackRandom( buf2 + 1, keySize - 1 );
@@ -11114,7 +11114,7 @@ algImpKeyPerfFunction<ImpXxx, AlgCompositeMlKemkeySetValue>( PBYTE pbKey, PBYTE 
     SYMCRYPT_COMPOSITE_MLKEM_PARAMS params = SetupSymCryptCompositeMlKemKey<ImpXxx>( pbKey, keySize );
 
     BYTE seed[32];
-#if IMP_UseSymCryptRandom
+#ifdef IMP_UseSymCryptRandom
     ScShimSymCryptRandom( seed, sizeof(seed) );
 #else
     scError = ScShimSymCryptCallbackRandom( seed, sizeof(seed) );

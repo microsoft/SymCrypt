@@ -215,7 +215,7 @@ cleanup:
 }
 
 // Temporarily disable rust usage until AES GCM is ready
-// #ifndef SYMCRUST_EXPERIMENTAL_BUILD
+// #if !SYMCRUST_EXPERIMENTAL_BUILD
 SYMCRYPT_ERROR
 SYMCRYPT_CALL
 SymCryptAesExpandKey(

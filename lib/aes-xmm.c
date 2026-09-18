@@ -330,7 +330,7 @@ SymCryptAesCreateDecryptionRoundKeyXmm(
 // The EncryptXmm code is tested through the CFB mode encryption which has no further optimizations.
 //
 // Temporarily disable rust usage until AES GCM is ready
-// #ifndef SYMCRUST_EXPERIMENTAL_BUILD
+// #if !SYMCRUST_EXPERIMENTAL_BUILD
 VOID
 SYMCRYPT_CALL
 SymCryptAesEncryptXmm(
@@ -1358,7 +1358,7 @@ SymCryptXtsAesDecryptDataUnitXmm(
 //                                     pbDst,
 //                                     cbData );
 // Temporarily disable rust usage until AES GCM is ready
-// #ifndef SYMCRUST_EXPERIMENTAL_BUILD
+// #if !SYMCRUST_EXPERIMENTAL_BUILD
 VOID
 SYMCRYPT_CALL
 SymCryptAesGcmEncryptStitchedXmm(

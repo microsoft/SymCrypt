@@ -318,7 +318,7 @@ extern "C" {
         asm volatile("" ::: "memory");      \
     })
 
-#if __linux__
+#if defined(__linux__) && __linux__
 #include <sys/ptrace.h>
 #include <csignal>
     #define TRAP_DEBUGGER() do \
@@ -359,11 +359,6 @@ extern "C" {
 
 #if !defined( INCLUDE_IMPL_REF )
 #define INCLUDE_IMPL_REF       (1)
-#endif
-
-#if !defined( SYMCRUST_EXPERIMENTAL_BUILD )
-// SymCRust experimental build is disabled by default
-#define SYMCRUST_EXPERIMENTAL_BUILD (0)
 #endif
 
 // Per https://github.com/llvm/llvm-project/blob/release/17.x/libcxx/docs/ReleaseNotes/17.rst#llvm-18

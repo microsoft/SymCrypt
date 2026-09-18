@@ -16,7 +16,7 @@
 //  SHAKE128
 //
 
-#ifndef SYMCRUST_EXPERIMENTAL_BUILD
+#if !SYMCRUST_EXPERIMENTAL_BUILD
 
 #define Alg Shake128
 #define ALG SHAKE128
@@ -108,7 +108,7 @@ SymCryptShake128Selftest(void)
 //  SHAKE256
 //
 
-#ifndef SYMCRUST_EXPERIMENTAL_BUILD
+#if !SYMCRUST_EXPERIMENTAL_BUILD
 
 #define Alg Shake256
 #define ALG SHAKE256
