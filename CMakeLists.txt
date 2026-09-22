@@ -184,6 +184,10 @@ if(SYMCRYPT_BUILD_MODULES AND NOT CMAKE_BUILD_TYPE MATCHES Sanitize)
     add_subdirectory(modules)
 endif()
 
+if(TARGET symcrypt_optee)
+    add_subdirectory(unittest/module_optee_link)
+endif()
+
 if (SYMCRYPT_UNIT_TESTS)
     add_subdirectory(unittest)
 endif()

@@ -567,25 +567,25 @@
             "name": "OPTEE_ARM64_Cross_GCC_Debug",
             "configurePreset": "OPTEE_ARM64_Cross_GCC_Debug",
             "inherits": "base-build",
-            "targets": "symcrypt_optee"
+            "targets": "symcrypt_optee_link_smoke_test"
         },
         {
             "name": "OPTEE_ARM64_Cross_GCC_Release",
             "configurePreset": "OPTEE_ARM64_Cross_GCC_Release",
             "inherits": "base-build",
-            "targets": "symcrypt_optee"
+            "targets": "symcrypt_optee_link_smoke_test"
         },
         {
             "name": "LVBS_AMD64_GCC_Debug",
             "configurePreset": "LVBS_AMD64_GCC_Debug",
             "inherits": "base-build",
-            "targets": "symcrypt_optee"
+            "targets": "symcrypt_optee_link_smoke_test"
         },
         {
             "name": "LVBS_AMD64_GCC_Release",
             "configurePreset": "LVBS_AMD64_GCC_Release",
             "inherits": "base-build",
-            "targets": "symcrypt_optee"
+            "targets": "symcrypt_optee_link_smoke_test"
         },
         {
             "name": "macOS_AMD64_Debug",
