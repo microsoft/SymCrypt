@@ -73,6 +73,7 @@ VOID __attribute__((constructor)) SymCryptModuleMain(void)
 
 VOID __attribute__((destructor)) SymCryptModuleDestructor(void)
 {
+    SymCryptEcurveCacheUninit();
     SymCryptRngUninit();
 }
 

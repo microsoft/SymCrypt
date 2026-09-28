@@ -101,6 +101,12 @@ DllMain(
             PerformStartupAlgorithmSelftests();
         }
     }
+    // Do not call cache cleanup on Windows: GET_MODULE_HANDLE_EX_FLAG_PIN keeps
+    // the DLL loaded until process termination. If pinning is removed, enable:
+    // else if( reason == DLL_PROCESS_DETACH )
+    // {
+    //     SymCryptEcurveCacheUninit();
+    // }
 
     return TRUE;
 }

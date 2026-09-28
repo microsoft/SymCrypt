@@ -2,6 +2,7 @@
 New changes will be listed here as they are developed. The version number is determined
 prior to the creation of a new release, based on the changes contained in that release.
 
+- Free cached elliptic curves when unloading POSIX modules after composite key use, fixing [#63](https://github.com/microsoft/SymCrypt/issues/63).
 
 # Version 103.13.0
 

@@ -11,6 +11,20 @@
 
 static PCSYMCRYPT_ECURVE rgpCachedCurves[SYMCRYPT_CACHED_ECURVE_ID_COUNT] = { 0 };
 
+VOID
+SYMCRYPT_CALL
+SymCryptEcurveCacheUninit( void )
+{
+    for( UINT32 i = 0; i < SYMCRYPT_CACHED_ECURVE_ID_COUNT; ++i )
+    {
+        if( rgpCachedCurves[i] != NULL )
+        {
+            SymCryptEcurveFree( (PSYMCRYPT_ECURVE) rgpCachedCurves[i] );
+            rgpCachedCurves[i] = NULL;
+        }
+    }
+}
+
 static
 PCSYMCRYPT_ECURVE_PARAMS
 SYMCRYPT_CALL

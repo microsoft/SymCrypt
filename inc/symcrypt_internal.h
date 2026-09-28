@@ -3228,6 +3228,12 @@ typedef struct _SYMCRYPT_EXTENDED_SAVE_DATA      SYMCRYPT_EXTENDED_SAVE_DATA, *P
 
 #endif
 
+// Module teardown only: all users of cached curves must have stopped and freed their keys.
+// This is not synchronized with curve lookup or key operations.
+VOID
+SYMCRYPT_CALL
+SymCryptEcurveCacheUninit( void );
+
 // Environment forwarding functions.
 // CPUIDEX is only forwarded on CPUs that have it.
 #if SYMCRYPT_CPU_AMD64 | SYMCRYPT_CPU_X86
