@@ -90,6 +90,10 @@ CleanupSymCryptCurves();
 
 template<class Implementation>
 VOID
+CleanupSymCryptPerfCaches();
+
+template<class Implementation>
+VOID
 SetupSymCryptCurves( PBYTE buf1, SIZE_T keySize );
 
 
@@ -498,4 +502,15 @@ updateSymCryptStaticAlgs()
     // Add implementations from ImpScStatic
     addSymCryptImplementationToGlobalList<ImpScStatic>();
     addImplementationToGlobalList<HpkeImp<ImpScStatic, AlgHpke>>();
+}
+
+VOID
+cleanupSymCryptPerfCaches()
+{
+    CleanupSymCryptPerfCaches<ImpSc>();
+    CleanupSymCryptPerfCaches<ImpScStatic>();
+    if( g_dynamicSymCryptModuleHandle != NULL )
+    {
+        CleanupSymCryptPerfCaches<ImpScDynamic>();
+    }
 }

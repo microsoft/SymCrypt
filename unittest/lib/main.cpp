@@ -1580,6 +1580,22 @@ exitTestInfrastructure()
         g_algorithmImplementation.pop_back();
     }
 
+    cleanupSymCryptPerfCaches();
+
+    if( g_dynamicSymCryptModuleHandle != NULL )
+    {
+        decltype(&SctestModuleUninit) dynamicSctestModuleUninit =
+            SCTEST_LOOKUP_DYNSYM(SctestModuleUninit, TRUE);
+        if( dynamicSctestModuleUninit != NULL )
+        {
+            dynamicSctestModuleUninit();
+        }
+
+        unloadDynamicModule( g_dynamicSymCryptModuleHandle );
+        g_dynamicSymCryptModuleHandle = NULL;
+        g_useDynamicFunctionsInTestCall = FALSE;
+    }
+
     CHECK( g_nTotalErrors == 0, "Errors detected in algorithms, see tables above for details." );
 
     print( "\n...SymCrypt unit test done\n" );

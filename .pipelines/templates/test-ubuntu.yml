@@ -161,6 +161,15 @@ jobs:
         workingDirectory: $(Build.SourcesDirectory)/artifacts/pkg
 
     - task: PythonScript@0
+      displayName: 'Run allocation-checking dynamic unit tests'
+      condition: and(in(variables.arch, 'AMD64', 'X86'), ne(variables.config, 'Sanitize'))
+      inputs:
+        scriptSource: 'filePath'
+        scriptPath: scripts/test.py
+        arguments: '. dynamic:test/libsymcrypttestmodule.so noperftests'
+        workingDirectory: $(Build.SourcesDirectory)/artifacts/pkg
+
+    - task: PythonScript@0
       displayName: 'Run symcrypt_plus dynamic unit tests'
       condition: and(in(variables.arch, 'AMD64', 'X86'), ne(variables.config, 'Sanitize'))
       inputs:

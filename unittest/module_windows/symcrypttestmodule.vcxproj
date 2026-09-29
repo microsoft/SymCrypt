@@ -55,7 +55,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="module.cpp" />
+    <ClCompile Include="..\lib\test_module.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="exports.def" />

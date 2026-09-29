@@ -1266,6 +1266,9 @@ extern BOOL g_useDynamicFunctionsInTestCall;
 PVOID loadDynamicModuleFromPath(PCSTR dynamicModulePath);
 // dlopen on Linux, LoadLibraryA on Windows
 
+VOID unloadDynamicModule(PVOID hModule);
+// Called once, after all objects using the module have been destroyed.
+
 typedef enum {
     SCTEST_DYNSYM_FUNCTION_PTR = 1,
     SCTEST_DYNSYM_SYMBOL_PTR = 2,
@@ -1302,6 +1305,9 @@ extern "C" SYMCRYPT_CPU_FEATURES SctestDisableCpuFeatures(SYMCRYPT_CPU_FEATURES 
 // Returns the CPU features mask that will be used in the dynamic test module.
 //
 // Currently assumes that the unit test binary will have the same CPU architecture as the module under test
+
+extern "C" VOID SYMCRYPT_CALL SctestModuleUninit();
+// Optional function that test modules may expose for teardown before the module is unloaded.
 
 VOID
 initVectorRegisters();
@@ -1674,6 +1680,9 @@ addSymCryptAlgs();
 
 VOID
 updateSymCryptStaticAlgs();
+
+VOID
+cleanupSymCryptPerfCaches();
 
 VOID
 addRefAlgs();

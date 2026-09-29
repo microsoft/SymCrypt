@@ -1,5 +1,5 @@
 set(SOURCES
-    module.cpp
+    ../lib/test_module.cpp
     exports.def
     )
 

@@ -1,6 +1,7 @@
 LIBRARY symcrypttestmodule.dll
 EXPORTS
     SctestDisableCpuFeatures
+    SctestModuleUninit
     SymCrypt3DesBlockCipher         DATA
     SymCryptAesBlockCipher          DATA
     SymCryptAesCmacAlgorithm        DATA

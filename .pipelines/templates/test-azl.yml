@@ -154,6 +154,16 @@ jobs:
         pythonInterpreter: $(PythonPath)
 
     - task: PythonScript@0
+      displayName: 'Run allocation-checking dynamic unit tests'
+      condition: ne(variables.config, 'Sanitize')
+      inputs:
+        scriptSource: 'filePath'
+        scriptPath: scripts/test.py
+        arguments: '. dynamic:test/libsymcrypttestmodule.so noperftests'
+        workingDirectory: $(Build.SourcesDirectory)/artifacts/pkg
+        pythonInterpreter: $(PythonPath)
+
+    - task: PythonScript@0
       displayName: 'Run symcrypt_plus dynamic unit tests'
       condition: ne(variables.config, 'Sanitize')
       inputs:

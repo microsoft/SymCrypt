@@ -61,6 +61,14 @@ jobs:
                 arguments: 'bin dynamic:bin/module/generic/libsymcrypt.dylib noperftests'
                 workingDirectory: $(Build.SourcesDirectory)
 
+            - task: PythonScript@0
+              displayName: 'Run allocation-checking dynamic unit tests'
+              inputs:
+                scriptSource: 'filePath'
+                scriptPath: scripts/test.py
+                arguments: 'bin dynamic:bin/module/libsymcrypttestmodule.dylib noperftests'
+                workingDirectory: $(Build.SourcesDirectory)
+
     - task: PublishPipelineArtifact@1
       displayName: 'Publish build output'
       condition: always()

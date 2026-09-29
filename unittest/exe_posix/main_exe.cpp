@@ -46,6 +46,12 @@ PVOID loadDynamicModuleFromPath(PCSTR dynamicModulePath)
     return hModule;
 }
 
+VOID unloadDynamicModule(PVOID hModule)
+{
+    int result = dlclose(hModule);
+    CHECK3( result == 0, "Failed to unload dynamic module: %s", dlerror() );
+}
+
 PVOID getDynamicSymbolPointerFromString(PVOID hModule, PCSTR pSymbolName, SCTEST_DYNSYM_TYPE symbolType)
 {
     UNREFERENCED_PARAMETER(symbolType);

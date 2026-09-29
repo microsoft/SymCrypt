@@ -14,6 +14,12 @@ PVOID loadDynamicModuleFromPath(PCSTR dynamicModulePath)
     return (PVOID) LoadLibraryExA(dynamicModulePath, NULL, LOAD_WITH_ALTERED_SEARCH_PATH);
 }
 
+VOID unloadDynamicModule(PVOID hModule)
+{
+    BOOL result = FreeLibrary((HMODULE)hModule);
+    CHECK3( result, "Failed to unload dynamic module: %lu", GetLastError() );
+}
+
 PVOID getDynamicSymbolPointerFromString(PVOID hModule, PCSTR pSymbolName, SCTEST_DYNSYM_TYPE symbolType)
 {
     static decltype(&getDynamicSymbolPointerFromString) pSctestGetSymbolAddress = nullptr;

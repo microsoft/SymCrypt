@@ -5844,12 +5844,7 @@ DlImp<ImpXxx, AlgDh>::~DlImp()
 //============================
 // Global table with the curve pointers (same size as the g_exKeyToCurve)
 //
-// These curves are allocated on demand as they are needed in tests and all deallocated by a single
-// call to CleanupSymCryptCurves performed in the destructor for AlgEcpointSetZero (which is called
-// once at the end of the unit tests). A more robust solution for freeing the curves with reference
-// counts in each algorithm using the global curves and a critical sections to avoid double freeing
-// at program end could be done, but just doing the simplest thing to avoid memory leaks in the unit
-// tests for now.
+// Released by cleanupSymCryptPerfCaches after all implementation objects have been destroyed.
 PCSYMCRYPT_ECURVE   CONCAT2(g_pCurves, ImpXxx)[ARRAY_SIZE(g_exKeyToCurve)] = { 0 };
 
 template<>
@@ -7301,9 +7296,6 @@ EccImp<ImpXxx, AlgEcpointSetZero>::EccImp()
 template<>
 EccImp<ImpXxx, AlgEcpointSetZero>::~EccImp()
 {
-    // We free the global curves in just this destructor (which is called once at the end of the
-    // unit tests) to avoid memory leaks. See the comments by g_pCurves declaration above.
-    CleanupSymCryptCurves<ImpXxx>();
 }
 
 //============================
@@ -13200,4 +13192,27 @@ HpkeImp<ImpXxx, AlgHpke>::encSize()
     CHECK( scError == SYMCRYPT_NO_ERROR, "HPKE encSize failed" );
 
     return cbEnc;
+}
+
+template<>
+VOID
+CleanupSymCryptPerfCaches<ImpXxx>()
+{
+    for( auto &entry : CONCAT2(g_precomputedRsaKeys, ImpXxx) )
+    {
+        if( entry.pkRsakey != NULL )
+        {
+            ScShimSymCryptRsakeyFree( entry.pkRsakey );
+            entry.pkRsakey = NULL;
+        }
+    }
+    for( auto &entry : CONCAT2(g_precomputedDlGroups, ImpXxx) )
+    {
+        if( entry.pDlgroup != NULL )
+        {
+            ScShimSymCryptDlgroupFree( entry.pDlgroup );
+            entry.pDlgroup = NULL;
+        }
+    }
+    CleanupSymCryptCurves<ImpXxx>();
 }

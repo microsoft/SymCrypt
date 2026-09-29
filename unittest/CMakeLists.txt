@@ -176,6 +176,7 @@ if(WIN32)
   add_subdirectory(module_windows)
 else()
   add_subdirectory(exe_posix)
+  add_subdirectory(module_posix)
 endif()
 
 # Plus testmodule: dynamic-dispatch test harness for symcrypt_plus.
