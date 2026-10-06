@@ -224,6 +224,7 @@ typedef _Return_type_success_( return == SYMCRYPT_NO_ERROR ) enum {
     SYMCRYPT_SESSION_REPLAY_FAILURE,
     SYMCRYPT_HBS_NO_OTS_KEYS_LEFT,
     SYMCRYPT_HBS_PUBLIC_ROOT_MISMATCH,
+    SYMCRYPT_INVALID_OPERATION,
 } SYMCRYPT_ERROR;
 
 // SYMCRYPT_ECURVE_TYPE needs to be completely defined before including

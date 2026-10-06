@@ -9,6 +9,7 @@ EXPORTS
     SymCryptModuleInit
 
     ; Statically linked from symcrypt_plus.lib
+    SymCryptHpkeCheckCiphersuite
     SymCryptHpkekeyAllocate
     SymCryptHpkekeyFree
     SymCryptHpkekeyGenerate

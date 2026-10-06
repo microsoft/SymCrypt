@@ -83,6 +83,29 @@ typedef struct SYMCRYPT_HPKE_CIPHERSUITE {
 // with SYMCRYPT_INVALID_ARGUMENT.
 #define SYMCRYPT_HPKE_MAX_INFO_SIZE         SYMCRYPT_HPKE_MAX_EXPORT_SIZE
 
+// Minimum size for the pre-shared key input to SymCryptHpkeSetupSender and
+// SymCryptHpkeSetupRecipient in PSK mode. Per the HPKE spec, the PSK MUST have
+// 32 bytes of entropy, which implies this minimum size assuming full entropy.
+#define SYMCRYPT_HPKE_MIN_PSK_SIZE          (32)
+
+SYMCRYPT_ERROR
+SYMCRYPT_CALL
+SymCryptHpkeCheckCiphersuite(
+    SYMCRYPT_HPKE_CIPHERSUITE params );
+//
+// Check whether the KEM, KDF, and AEAD identified by params are all supported by this
+// version of SymCrypt.
+//
+// Return values:
+// - SYMCRYPT_NO_ERROR if the ciphersuite is supported
+// - SYMCRYPT_NOT_IMPLEMENTED if any of the KEM, KDF, or AEAD is not supported
+//
+// Remarks:
+// - SymCryptHpkekeyAllocate and SymCryptHpkeContextAllocate return NULL both for an
+//   unsupported ciphersuite and on allocation failure. Callers that wish to distinguish
+//   these cases should call this function first.
+//
+
 PSYMCRYPT_HPKEKEY
 SYMCRYPT_CALL
 SymCryptHpkekeyAllocate(
@@ -92,6 +115,7 @@ SymCryptHpkekeyAllocate(
 //
 // The params struct specifies the KEM, KDF, and AEAD algorithms to be used, per the
 // HPKE specification, if an unsupported combination is specified, NULL is returned.
+// SymCryptHpkeCheckCiphersuite can be used to distinguish this from allocation failure.
 //
 // This call does not initialize the key. It should be followed by a call to
 // SymCryptHpkekeyGenerate, SymCryptHpkekeyDerive, or SymCryptHpkekeySetValue.
@@ -256,6 +280,7 @@ SymCryptHpkeContextAllocate(
 //
 // The params struct specifies the KEM, KDF, and AEAD algorithms to be used, per the
 // HPKE specification, if an unsupported combination is specified, NULL is returned.
+// SymCryptHpkeCheckCiphersuite can be used to distinguish this from allocation failure.
 //
 // This call does not initialize the context. It should be followed by a call to
 // SymCryptHpkeSetupSender or SymCryptHpkeSetupRecipient.
@@ -297,10 +322,13 @@ SymCryptHpkeSetupSender(
 // Return values:
 // - SYMCRYPT_NO_ERROR on success
 // - SYMCRYPT_INVALID_ARGUMENT if any parameter is invalid
+// - SYMCRYPT_MEMORY_ALLOCATION_FAILURE if a temporary buffer could not be allocated
 //
 // Remarks:
 // - The ciphersuite parameters for the context must match those of the recipient's HPKE key.
 // - (pbPsk, cbPsk) and (pbPskId, cbPskId) must either both be provided or both be (NULL, 0).
+// - When a PSK is provided, cbPsk must be at least SYMCRYPT_HPKE_MIN_PSK_SIZE and cbPskId must be non-zero.
+// - cbInfo must not exceed SYMCRYPT_HPKE_MAX_INFO_SIZE.
 // - cbEnc must be exactly the size returned by SymCryptHpkeSizeofEncapsCiphertextFromParams(params, &cbEnc).
 // - On success, the HPKE context object is ready for Seal, OpenUnordered, or SecretExport operations, it may not
 //   be used for Open operations.
@@ -336,10 +364,13 @@ SymCryptHpkeSetupRecipient(
 // Return values:
 // - SYMCRYPT_NO_ERROR on success
 // - SYMCRYPT_INVALID_ARGUMENT if any parameter is invalid
+// - SYMCRYPT_MEMORY_ALLOCATION_FAILURE if a temporary buffer could not be allocated
 //
 // Remarks:
 // - The ciphersuite parameters for the context must match those of the recipient's HPKE key.
 // - (pbPsk, cbPsk) and (pbPskId, cbPskId) must either both be provided or both be (NULL, 0).
+// - When a PSK is provided, cbPsk must be at least SYMCRYPT_HPKE_MIN_PSK_SIZE and cbPskId must be non-zero.
+// - cbInfo must not exceed SYMCRYPT_HPKE_MAX_INFO_SIZE.
 // - On success, the HPKE context object is ready for Open, OpenUnordered, or SecretExport operations, it may not
 //   be used for Seal operations.
 //
@@ -380,7 +411,9 @@ SymCryptHpkeSeal(
 //
 // Return values:
 // - SYMCRYPT_NO_ERROR on success
-// - SYMCRYPT_INVALID_ARGUMENT if any parameter is invalid, or cbDst != cbSrc + cbTag
+// - SYMCRYPT_INVALID_OPERATION if the context was setup as a Recipient, or the ciphersuite AEAD is Export-Only
+// - SYMCRYPT_BUFFER_TOO_SMALL if cbDst < cbSrc + cbTag
+// - SYMCRYPT_INVALID_ARGUMENT if any other parameter is invalid, including cbDst > cbSrc + cbTag
 //
 // Remarks:
 // - The HPKE context object must have been previously setup as a Sender using SymCryptHpkeSetupSender
@@ -426,7 +459,9 @@ SymCryptHpkeOpen(
 //
 // Return values:
 // - SYMCRYPT_NO_ERROR on success
-// - SYMCRYPT_INVALID_ARGUMENT if any parameter is invalid, or cbDst != cbSrc - cbTag
+// - SYMCRYPT_INVALID_OPERATION if the context was setup as a Sender, or the ciphersuite AEAD is Export-Only
+// - SYMCRYPT_BUFFER_TOO_SMALL if cbDst < cbSrc - cbTag
+// - SYMCRYPT_INVALID_ARGUMENT if any other parameter is invalid, including cbSrc < cbTag or cbDst > cbSrc - cbTag
 // - SYMCRYPT_AUTHENTICATION_FAILURE if the AEAD authentication fails
 //
 // Remarks:
@@ -476,7 +511,9 @@ SymCryptHpkeOpenUnordered(
 //
 // Return values:
 // - SYMCRYPT_NO_ERROR on success
-// - SYMCRYPT_INVALID_ARGUMENT if any parameter is invalid, or cbDst != cbSrc - cbTag
+// - SYMCRYPT_INVALID_OPERATION if the ciphersuite AEAD is Export-Only
+// - SYMCRYPT_BUFFER_TOO_SMALL if cbDst < cbSrc - cbTag
+// - SYMCRYPT_INVALID_ARGUMENT if any other parameter is invalid, including cbSrc < cbTag or cbDst > cbSrc - cbTag
 // - SYMCRYPT_AUTHENTICATION_FAILURE if the AEAD authentication fails
 //
 // Remarks:
@@ -525,7 +562,7 @@ SymCryptHpkeSecretExport(
 // Remarks:
 // - The HPKE context object must have been previously setup using SymCryptHpkeSetupSender
 //   or SymCryptHpkeSetupRecipient
-// - cbResult cannot be larger than the maximum output size for the KDF specified in the
+// - cbResult must be non-zero, and cannot be larger than the maximum output size for the KDF specified in the
 //   HPKE ciphersuite, which is typically less than the UINT16 bound imposed by HPKE.
 // - cbExporterContext and cbResult are also bounded by an implementation-defined limit
 //   (currently SYMCRYPT_HPKE_MAX_EXPORT_SIZE). The limit is not specified by HPKE and is
@@ -575,7 +612,10 @@ SymCryptHpkeSealSingleShot(
 //
 // Return values:
 // - SYMCRYPT_NO_ERROR on success
-// - SYMCRYPT_INVALID_ARGUMENT if any parameter is invalid
+// - SYMCRYPT_INVALID_OPERATION if the ciphersuite AEAD is Export-Only
+// - SYMCRYPT_BUFFER_TOO_SMALL if cbDst < cbSrc + cbTag
+// - SYMCRYPT_INVALID_ARGUMENT if any other parameter is invalid
+// - SYMCRYPT_MEMORY_ALLOCATION_FAILURE if a temporary buffer could not be allocated
 //
 
 SYMCRYPT_ERROR
@@ -617,11 +657,16 @@ SymCryptHpkeOpenSingleShot(
 //
 // Return values:
 // - SYMCRYPT_NO_ERROR on success
-// - SYMCRYPT_INVALID_ARGUMENT if any parameter is invalid
+// - SYMCRYPT_INVALID_OPERATION if the ciphersuite AEAD is Export-Only
+// - SYMCRYPT_BUFFER_TOO_SMALL if cbDst < cbSrc - cbTag
+// - SYMCRYPT_INVALID_ARGUMENT if any other parameter is invalid
+// - SYMCRYPT_MEMORY_ALLOCATION_FAILURE if a temporary buffer could not be allocated
 // - SYMCRYPT_AUTHENTICATION_FAILURE if the AEAD authentication fails
 //
 // Remarks:
-// - When SYMCRYPT_AUTHENTICATION_FAILURE is returned, the pbDst buffer is wiped of any plaintext.
+// - When SYMCRYPT_AUTHENTICATION_FAILURE is returned, the pbDst buffer does not contain decrypted content.
+//   As with SymCryptHpkeOpen, purported plaintext may be stored in pbDst while authentication is checked, so
+//   users should be careful to not reveal the pbDst buffer until this function returns.
 //
 
 

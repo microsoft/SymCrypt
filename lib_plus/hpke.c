@@ -135,6 +135,13 @@ SymCryptHpkeValidateCiphersuite(
     return SYMCRYPT_NO_ERROR;
 }
 
+SYMCRYPT_ERROR
+SYMCRYPT_CALL
+SymCryptHpkeCheckCiphersuite( SYMCRYPT_HPKE_CIPHERSUITE params )
+{
+    return SymCryptHpkeValidateCiphersuite( params, NULL, NULL );
+}
+
 //
 // Common tail of SetupSender/SetupRecipient after the KEM has produced the
 // shared secret. Determines mode from PSK presence and runs the key schedule.
@@ -168,7 +175,7 @@ SymCryptHpkeFinishSetup(
         goto cleanup;
     }
 
-    if ( cbInfo > SYMCRYPT_HPKE_KDF_MAX_IKM_SIZE ||
+    if ( cbInfo > SYMCRYPT_HPKE_MAX_INFO_SIZE ||
          cbPsk > SYMCRYPT_HPKE_KDF_MAX_IKM_SIZE ||
          cbPskId > SYMCRYPT_HPKE_KDF_MAX_IKM_SIZE )
     {
@@ -178,6 +185,12 @@ SymCryptHpkeFinishSetup(
 
     if ( pbPsk != NULL )
     {
+        if ( cbPsk < SYMCRYPT_HPKE_MIN_PSK_SIZE || cbPskId == 0 )
+        {
+            scError = SYMCRYPT_INVALID_ARGUMENT;
+            goto cleanup;
+        }
+
         mode = SYMCRYPT_HPKE_MODE_PSK;
     }
     else

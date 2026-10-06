@@ -1223,7 +1223,7 @@ testHpkePsk(
     PSYMCRYPT_HPKECONTEXT pWrongPskCtx = SymCryptHpkeContextAllocate( pParams->ciphersuite );
     CHECK( pWrongPskCtx != nullptr, "Wrong PSK ctx alloc failed" );
 
-    const BYTE wrongPsk[] = "WRONG pre-shared key!!!!!!!!!!";
+    const BYTE wrongPsk[] = "WRONG pre-shared key!!!!!!!!!!!!!!";
     scError = SymCryptHpkeSetupSender(
         pSenderCtx, pKey, info, cbInfo,
         psk, cbPsk, pskId, cbPskId,
@@ -1413,7 +1413,7 @@ testHpkeExportOnly(
         (PCBYTE) "test", 4,
         ciphertext, sizeof(ciphertext),
         nullptr );
-    CHECK( scError == SYMCRYPT_INVALID_ARGUMENT, "Seal should fail for Export-Only" );
+    CHECK( scError == SYMCRYPT_INVALID_OPERATION, "Seal should fail for Export-Only" );
 
     //
     // SecretExport should work
@@ -1436,6 +1436,29 @@ testHpkeExportOnly(
 
     CHECK( memcmp( exported, recipientExported, cbExport ) == 0,
         "Export-only sender/recipient secrets don't match" );
+
+    //
+    // Open and OpenUnordered should fail for Export-Only
+    //
+    BYTE decrypted[sizeof(ciphertext)];
+    scError = SymCryptHpkeOpen(
+        pRecipientCtx, nullptr, 0,
+        ciphertext, sizeof(ciphertext),
+        decrypted, sizeof(decrypted) );
+    CHECK( scError == SYMCRYPT_INVALID_OPERATION, "Open should fail for Export-Only" );
+
+    scError = SymCryptHpkeOpenUnordered(
+        pRecipientCtx, 0, nullptr, 0,
+        ciphertext, sizeof(ciphertext),
+        decrypted, sizeof(decrypted) );
+    CHECK( scError == SYMCRYPT_INVALID_OPERATION, "OpenUnordered should fail for Export-Only" );
+
+    //
+    // SecretExport with zero-length output must be rejected
+    //
+    scError = SymCryptHpkeSecretExport(
+        pRecipientCtx, (PCBYTE) "ctx", 3, recipientExported, 0 );
+    CHECK( scError == SYMCRYPT_INVALID_ARGUMENT, "SecretExport with cbResult == 0 should fail" );
 
     SymCryptHpkeContextFree( pRecipientCtx );
     SymCryptHpkeContextFree( pSenderCtx );
@@ -1547,6 +1570,25 @@ testHpkekeyImportExport(
     CHECK( scError == SYMCRYPT_NO_ERROR, "Open with imported key failed" );
     CHECK( memcmp( decrypted, plaintext, cbPlaintext ) == 0,
         "Import/export key round-trip decrypted mismatch" );
+
+    //
+    // A public-only key cannot export a private key
+    //
+    PSYMCRYPT_HPKEKEY pKeyPublicOnly = SymCryptHpkekeyAllocate( pParams->ciphersuite );
+    CHECK( pKeyPublicOnly != nullptr, "Public-only key alloc failed" );
+
+    scError = SymCryptHpkekeySetValue(
+        publicKeyBlob.data(), cbPublicKey,
+        SYMCRYPT_HPKEKEY_FORMAT_PUBLIC_KEY, 0, pKeyPublicOnly );
+    CHECK( scError == SYMCRYPT_NO_ERROR, "SetValue (public) failed" );
+
+    scError = SymCryptHpkekeyGetValue(
+        pKeyPublicOnly, privateKeyBlob.data(), cbPrivateKey,
+        SYMCRYPT_HPKEKEY_FORMAT_PRIVATE_KEY, 0 );
+    CHECK( scError == SYMCRYPT_INCOMPATIBLE_FORMAT,
+        "GetValue (private) on a public-only key should return INCOMPATIBLE_FORMAT" );
+
+    SymCryptHpkekeyFree( pKeyPublicOnly );
 
     SymCryptHpkeContextFree( pRecipientCtx );
     SymCryptHpkeContextFree( pSenderCtx );
@@ -2140,8 +2182,20 @@ testHpkeSealValidationFailureDoesNotConsumeSequence(
         plaintext, cbPlaintext,
         ciphertext, cbPlaintext + cbTag - 1,
         &seqNumber );
+    CHECK( scError == SYMCRYPT_BUFFER_TOO_SMALL,
+        "Seal with undersized output should fail before seq increment" );
+
+    CHECK( seqNumber == (UINT64) -1,
+        "Failed Seal should not write the output sequence number" );
+
+    scError = SymCryptHpkeSeal(
+        pSenderCtx,
+        aad, sizeof(aad) - 1,
+        plaintext, cbPlaintext,
+        ciphertext, cbPlaintext + cbTag + 1,
+        &seqNumber );
     CHECK( scError == SYMCRYPT_INVALID_ARGUMENT,
-        "Seal with invalid output length should fail before seq increment" );
+        "Seal with oversized output should fail before seq increment" );
 
     CHECK( seqNumber == (UINT64) -1,
         "Failed Seal should not write the output sequence number" );
@@ -2591,7 +2645,7 @@ testHpkeErrorCases()
         CHECK( scError == SYMCRYPT_NO_ERROR, "OpenUnordered on sender ctx should succeed (role)" );
         
         scError = SymCryptHpkeOpen( pSenderCtx, nullptr, 0, ct, cbPt + cbTag, dec, cbPt );
-        CHECK( scError == SYMCRYPT_INVALID_ARGUMENT, "Open on sender ctx must be rejected (role)" );
+        CHECK( scError == SYMCRYPT_INVALID_OPERATION, "Open on sender ctx must be rejected (role)" );
         
         // Recipient context: Open allowed; Seal rejected.
         PSYMCRYPT_HPKECONTEXT pRecipientCtx = SymCryptHpkeContextAllocate( suite );
@@ -2601,7 +2655,7 @@ testHpkeErrorCases()
         CHECK( scError == SYMCRYPT_NO_ERROR, "SetupRecipient (role)" );
 
         scError = SymCryptHpkeSeal( pRecipientCtx, nullptr, 0, pt, cbPt, ct, cbPt + cbTag, nullptr );
-        CHECK( scError == SYMCRYPT_INVALID_ARGUMENT, "Seal on recipient ctx must be rejected (role)" );
+        CHECK( scError == SYMCRYPT_INVALID_OPERATION, "Seal on recipient ctx must be rejected (role)" );
 
         scError = SymCryptHpkeOpenUnordered( pRecipientCtx, 0, nullptr, 0, ct, cbPt + cbTag, dec, cbPt );
         CHECK( scError == SYMCRYPT_NO_ERROR, "OpenUnordered on recipient ctx should succeed (role)" );
@@ -2614,6 +2668,221 @@ testHpkeErrorCases()
         CHECK( scError == SYMCRYPT_NO_ERROR, "SecretExport on sender ctx (role)" );
         scError = SymCryptHpkeSecretExport( pRecipientCtx, (PCBYTE) "x", 1, exported, sizeof(exported) );
         CHECK( scError == SYMCRYPT_NO_ERROR, "SecretExport on recipient ctx (role)" );
+
+        SymCryptHpkeContextFree( pRecipientCtx );
+        SymCryptHpkeContextFree( pSenderCtx );
+        SymCryptHpkekeyFree( pKey );
+    }
+
+    //
+    // 6. CheckCiphersuite distinguishes supported from unsupported suites
+    //
+    {
+        SYMCRYPT_HPKE_CIPHERSUITE goodSuite = {
+            SYMCRYPT_HPKE_KEM_ID_DHKEM_P256,
+            SYMCRYPT_HPKE_KDF_ID_HKDF_SHA256,
+            SYMCRYPT_HPKE_AEAD_ID_AESGCM128
+        };
+        SYMCRYPT_HPKE_CIPHERSUITE badKem  = goodSuite;
+        SYMCRYPT_HPKE_CIPHERSUITE badKdf  = goodSuite;
+        SYMCRYPT_HPKE_CIPHERSUITE badAead = goodSuite;
+        badKem.kemId   = 0xFFFF;
+        badKdf.kdfId   = 0xFFFF;
+        badAead.aeadId = 0xFFFE;
+
+        CHECK( SymCryptHpkeCheckCiphersuite( goodSuite ) == SYMCRYPT_NO_ERROR,
+            "CheckCiphersuite should accept a supported suite" );
+        CHECK( SymCryptHpkeCheckCiphersuite( badKem ) == SYMCRYPT_NOT_IMPLEMENTED,
+            "CheckCiphersuite should reject an unsupported KEM" );
+        CHECK( SymCryptHpkeCheckCiphersuite( badKdf ) == SYMCRYPT_NOT_IMPLEMENTED,
+            "CheckCiphersuite should reject an unsupported KDF" );
+        CHECK( SymCryptHpkeCheckCiphersuite( badAead ) == SYMCRYPT_NOT_IMPLEMENTED,
+            "CheckCiphersuite should reject an unsupported AEAD" );
+    }
+
+    //
+    // 7. PSK size validation: cbPsk >= SYMCRYPT_HPKE_MIN_PSK_SIZE, and a provided PSK or
+    //    PSK ID must be non-empty.
+    //
+    {
+        SYMCRYPT_HPKE_CIPHERSUITE suite = {
+            SYMCRYPT_HPKE_KEM_ID_DHKEM_P256,
+            SYMCRYPT_HPKE_KDF_ID_HKDF_SHA256,
+            SYMCRYPT_HPKE_AEAD_ID_AESGCM128
+        };
+
+        PSYMCRYPT_HPKEKEY pKey = SymCryptHpkekeyAllocate( suite );
+        CHECK( pKey != nullptr, "Key alloc (PSK size)" );
+        scError = SymCryptHpkekeyGenerate( pKey, 0 );
+        CHECK( scError == SYMCRYPT_NO_ERROR, "KeyGen (PSK size)" );
+
+        PSYMCRYPT_HPKECONTEXT pCtx = SymCryptHpkeContextAllocate( suite );
+        CHECK( pCtx != nullptr, "Ctx alloc (PSK size)" );
+
+        BYTE enc[SYMCRYPT_HPKE_KEM_MAX_ENCAPS_CIPHERTEXT_SIZE];
+        SIZE_T cbEnc = 0;
+        scError = SymCryptHpkeSizeofEncapsCiphertextFromParams( suite, &cbEnc );
+        CHECK( scError == SYMCRYPT_NO_ERROR, "SizeofEnc (PSK size)" );
+
+        BYTE psk[SYMCRYPT_HPKE_MIN_PSK_SIZE] = { 0x42 };
+        const BYTE pskId[] = "psk-id";
+
+        scError = SymCryptHpkeSetupSender( pCtx, pKey, nullptr, 0,
+            psk, SYMCRYPT_HPKE_MIN_PSK_SIZE - 1, pskId, sizeof(pskId) - 1, enc, cbEnc, 0 );
+        CHECK( scError == SYMCRYPT_INVALID_ARGUMENT, "PSK shorter than minimum should fail" );
+
+        scError = SymCryptHpkeSetupSender( pCtx, pKey, nullptr, 0,
+            psk, 0, pskId, sizeof(pskId) - 1, enc, cbEnc, 0 );
+        CHECK( scError == SYMCRYPT_INVALID_ARGUMENT, "Non-NULL zero-length PSK should fail" );
+
+        scError = SymCryptHpkeSetupSender( pCtx, pKey, nullptr, 0,
+            psk, sizeof(psk), pskId, 0, enc, cbEnc, 0 );
+        CHECK( scError == SYMCRYPT_INVALID_ARGUMENT, "Non-NULL zero-length PSK ID should fail" );
+
+        scError = SymCryptHpkeSetupSender( pCtx, pKey, nullptr, 0,
+            psk, sizeof(psk), pskId, sizeof(pskId) - 1, enc, cbEnc, 0 );
+        CHECK( scError == SYMCRYPT_NO_ERROR, "PSK of minimum size should succeed" );
+
+        // enc is now valid, so a recipient failure can only come from the PSK check.
+        scError = SymCryptHpkeSetupRecipient( pCtx, pKey, enc, cbEnc, nullptr, 0,
+            psk, SYMCRYPT_HPKE_MIN_PSK_SIZE - 1, pskId, sizeof(pskId) - 1, 0 );
+        CHECK( scError == SYMCRYPT_INVALID_ARGUMENT, "Recipient PSK shorter than minimum should fail" );
+
+        scError = SymCryptHpkeSetupRecipient( pCtx, pKey, enc, cbEnc, nullptr, 0,
+            psk, sizeof(psk), pskId, sizeof(pskId) - 1, 0 );
+        CHECK( scError == SYMCRYPT_NO_ERROR, "Recipient PSK of minimum size should succeed" );
+
+        SymCryptHpkeContextFree( pCtx );
+        SymCryptHpkekeyFree( pKey );
+    }
+
+    //
+    // 8. Info size validation: info up to SYMCRYPT_HPKE_MAX_INFO_SIZE is accepted (including
+    //    sizes above the LabeledExtract stack buffer), and sender/recipient agree.
+    //
+    {
+        const UINT16 kdfIds[] = { SYMCRYPT_HPKE_KDF_ID_HKDF_SHA256, SYMCRYPT_HPKE_KDF_ID_SHAKE256 };
+        const SIZE_T cbInfos[] = { 129, SYMCRYPT_HPKE_MAX_INFO_SIZE };
+
+        std::vector<BYTE> info( SYMCRYPT_HPKE_MAX_INFO_SIZE + 1 );
+        for( SIZE_T i = 0; i < info.size(); ++i ) { info[i] = (BYTE) i; }
+
+        for( UINT16 kdfId : kdfIds )
+        {
+            SYMCRYPT_HPKE_CIPHERSUITE suite = {
+                SYMCRYPT_HPKE_KEM_ID_DHKEM_P256,
+                kdfId,
+                SYMCRYPT_HPKE_AEAD_ID_AESGCM128
+            };
+
+            PSYMCRYPT_HPKEKEY pKey = SymCryptHpkekeyAllocate( suite );
+            CHECK( pKey != nullptr, "Key alloc (info size)" );
+            scError = SymCryptHpkekeyGenerate( pKey, 0 );
+            CHECK( scError == SYMCRYPT_NO_ERROR, "KeyGen (info size)" );
+
+            PSYMCRYPT_HPKECONTEXT pSenderCtx = SymCryptHpkeContextAllocate( suite );
+            PSYMCRYPT_HPKECONTEXT pRecipientCtx = SymCryptHpkeContextAllocate( suite );
+            CHECK( pSenderCtx != nullptr && pRecipientCtx != nullptr, "Ctx alloc (info size)" );
+
+            BYTE enc[SYMCRYPT_HPKE_KEM_MAX_ENCAPS_CIPHERTEXT_SIZE];
+            SIZE_T cbEnc = 0;
+            scError = SymCryptHpkeSizeofEncapsCiphertextFromParams( suite, &cbEnc );
+            CHECK( scError == SYMCRYPT_NO_ERROR, "SizeofEnc (info size)" );
+
+            for( SIZE_T cbInfo : cbInfos )
+            {
+                BYTE senderExport[32];
+                BYTE recipientExport[32];
+
+                scError = SymCryptHpkeSetupSender( pSenderCtx, pKey, info.data(), cbInfo,
+                    nullptr, 0, nullptr, 0, enc, cbEnc, 0 );
+                CHECK( scError == SYMCRYPT_NO_ERROR, "SetupSender with large info should succeed" );
+
+                scError = SymCryptHpkeSetupRecipient( pRecipientCtx, pKey, enc, cbEnc,
+                    info.data(), cbInfo, nullptr, 0, nullptr, 0, 0 );
+                CHECK( scError == SYMCRYPT_NO_ERROR, "SetupRecipient with large info should succeed" );
+
+                scError = SymCryptHpkeSecretExport( pSenderCtx, nullptr, 0, senderExport, sizeof(senderExport) );
+                CHECK( scError == SYMCRYPT_NO_ERROR, "SecretExport (sender, info size)" );
+                scError = SymCryptHpkeSecretExport( pRecipientCtx, nullptr, 0, recipientExport, sizeof(recipientExport) );
+                CHECK( scError == SYMCRYPT_NO_ERROR, "SecretExport (recipient, info size)" );
+                CHECK( memcmp( senderExport, recipientExport, sizeof(senderExport) ) == 0,
+                    "Sender/recipient secrets differ with large info" );
+            }
+
+            scError = SymCryptHpkeSetupSender( pSenderCtx, pKey, info.data(), SYMCRYPT_HPKE_MAX_INFO_SIZE + 1,
+                nullptr, 0, nullptr, 0, enc, cbEnc, 0 );
+            CHECK( scError == SYMCRYPT_INVALID_ARGUMENT, "SetupSender with info above maximum should fail" );
+
+            scError = SymCryptHpkeSetupRecipient( pRecipientCtx, pKey, enc, cbEnc,
+                info.data(), SYMCRYPT_HPKE_MAX_INFO_SIZE + 1, nullptr, 0, nullptr, 0, 0 );
+            CHECK( scError == SYMCRYPT_INVALID_ARGUMENT, "SetupRecipient with info above maximum should fail" );
+
+            SymCryptHpkeContextFree( pRecipientCtx );
+            SymCryptHpkeContextFree( pSenderCtx );
+            SymCryptHpkekeyFree( pKey );
+        }
+    }
+
+    //
+    // 9. Open buffer size validation: undersized plaintext output is BUFFER_TOO_SMALL; oversized
+    //    output or a ciphertext shorter than the tag is INVALID_ARGUMENT.
+    //
+    {
+        SYMCRYPT_HPKE_CIPHERSUITE suite = {
+            SYMCRYPT_HPKE_KEM_ID_DHKEM_P256,
+            SYMCRYPT_HPKE_KDF_ID_HKDF_SHA256,
+            SYMCRYPT_HPKE_AEAD_ID_AESGCM128
+        };
+
+        PSYMCRYPT_HPKEKEY pKey = SymCryptHpkekeyAllocate( suite );
+        CHECK( pKey != nullptr, "Key alloc (Open size)" );
+        scError = SymCryptHpkekeyGenerate( pKey, 0 );
+        CHECK( scError == SYMCRYPT_NO_ERROR, "KeyGen (Open size)" );
+
+        SIZE_T cbEnc = 0;
+        scError = SymCryptHpkeSizeofEncapsCiphertextFromParams( suite, &cbEnc );
+        CHECK( scError == SYMCRYPT_NO_ERROR, "SizeofEnc (Open size)" );
+        SIZE_T cbTag = 0;
+        scError = SymCryptHpkeSizeofAeadOverheadFromParams( suite, &cbTag );
+        CHECK( scError == SYMCRYPT_NO_ERROR, "SizeofAeadOverhead (Open size)" );
+
+        BYTE enc[SYMCRYPT_HPKE_KEM_MAX_ENCAPS_CIPHERTEXT_SIZE];
+        const BYTE pt[] = "open size plaintext";
+        const SIZE_T cbPt = sizeof(pt) - 1;
+        BYTE ct[sizeof(pt) - 1 + SYMCRYPT_HPKE_AEAD_MAX_TAG_SIZE];
+        BYTE dec[sizeof(pt)];
+
+        PSYMCRYPT_HPKECONTEXT pSenderCtx = SymCryptHpkeContextAllocate( suite );
+        PSYMCRYPT_HPKECONTEXT pRecipientCtx = SymCryptHpkeContextAllocate( suite );
+        CHECK( pSenderCtx != nullptr && pRecipientCtx != nullptr, "Ctx alloc (Open size)" );
+
+        scError = SymCryptHpkeSetupSender(
+            pSenderCtx, pKey, nullptr, 0, nullptr, 0, nullptr, 0, enc, cbEnc, 0 );
+        CHECK( scError == SYMCRYPT_NO_ERROR, "SetupSender (Open size)" );
+        scError = SymCryptHpkeSeal( pSenderCtx, nullptr, 0, pt, cbPt, ct, cbPt + cbTag, nullptr );
+        CHECK( scError == SYMCRYPT_NO_ERROR, "Seal (Open size)" );
+
+        scError = SymCryptHpkeSetupRecipient(
+            pRecipientCtx, pKey, enc, cbEnc, nullptr, 0, nullptr, 0, nullptr, 0, 0 );
+        CHECK( scError == SYMCRYPT_NO_ERROR, "SetupRecipient (Open size)" );
+
+        scError = SymCryptHpkeOpen( pRecipientCtx, nullptr, 0, ct, cbPt + cbTag, dec, cbPt - 1 );
+        CHECK( scError == SYMCRYPT_BUFFER_TOO_SMALL, "Open with undersized output should fail" );
+
+        scError = SymCryptHpkeOpen( pRecipientCtx, nullptr, 0, ct, cbPt + cbTag, dec, cbPt + 1 );
+        CHECK( scError == SYMCRYPT_INVALID_ARGUMENT, "Open with oversized output should fail" );
+
+        scError = SymCryptHpkeOpen( pRecipientCtx, nullptr, 0, ct, cbTag - 1, dec, 0 );
+        CHECK( scError == SYMCRYPT_INVALID_ARGUMENT, "Open with ciphertext shorter than tag should fail" );
+
+        scError = SymCryptHpkeOpenUnordered( pRecipientCtx, 0, nullptr, 0, ct, cbPt + cbTag, dec, cbPt - 1 );
+        CHECK( scError == SYMCRYPT_BUFFER_TOO_SMALL, "OpenUnordered with undersized output should fail" );
+
+        // Failed size validation must not consume the sequence number.
+        scError = SymCryptHpkeOpen( pRecipientCtx, nullptr, 0, ct, cbPt + cbTag, dec, cbPt );
+        CHECK( scError == SYMCRYPT_NO_ERROR, "Open after size failures should succeed" );
+        CHECK( memcmp( dec, pt, cbPt ) == 0, "Open after size failures decrypted mismatch" );
 
         SymCryptHpkeContextFree( pRecipientCtx );
         SymCryptHpkeContextFree( pSenderCtx );
@@ -4060,7 +4329,7 @@ testHpkeRandIteration(
     BYTE psk[64];
     BYTE pskId[64];
     SIZE_T cbInfo  = rng.sizetNonUniform( sizeof(info), 16, 2 );
-    SIZE_T cbPsk   = fPsk ? rng.sizet( 1, sizeof(psk)   + 1 ) : 0;
+    SIZE_T cbPsk   = fPsk ? rng.sizet( SYMCRYPT_HPKE_MIN_PSK_SIZE, sizeof(psk) + 1 ) : 0;
     SIZE_T cbPskId = fPsk ? rng.sizet( 1, sizeof(pskId) + 1 ) : 0;
     for( SIZE_T k = 0; k < cbInfo;  ++k ) { info[k]  = rng.byte(); }
     for( SIZE_T k = 0; k < cbPsk;   ++k ) { psk[k]   = rng.byte(); }
@@ -4139,7 +4408,7 @@ static const UINT32 g_hpkeRandomKatIterations  = 500;
 // intentional HPKE behavior changes need a fresh baseline + a PR note.
 //
 static const BYTE g_hpkeRandomKatExpectedDigest[SYMCRYPT_MARVIN32_RESULT_SIZE] = {
-    0x0d, 0x74, 0xc9, 0x01, 0xfd, 0x24, 0x9a, 0xee,
+    0x6a, 0xa2, 0x1e, 0xbb, 0xfd, 0xeb, 0xb5, 0xf0,
 };
 
 static VOID

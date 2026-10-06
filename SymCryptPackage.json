@@ -32,6 +32,14 @@
         "dest" : "inc/symcrypt_internal_shared.inc"
     },
     {
+        "source" : "${SOURCE_DIR}/inc/symcrypt_plus/symcrypt_hpke.h",
+        "dest" : "inc/symcrypt_plus/symcrypt_hpke.h"
+    },
+    {
+        "source" : "${SOURCE_DIR}/inc/symcrypt_plus/symcrypt_ec_encoding.h",
+        "dest" : "inc/symcrypt_plus/symcrypt_ec_encoding.h"
+    },
+    {
         "source" : "${SOURCE_DIR}/modules/windows/kernel/symcrypt_winkernel_types.h",
         "dest" : "inc/symcrypt_winkernel_types.h",
         "platform" : "win32",
@@ -141,6 +149,18 @@
         "source" : "${BIN_DIR}/lib/symcrypt_plus_NoCIL.lib",
         "dest" : "lib/symcrypt_plus_NoCIL.lib",
         "platform" : "win32"
+    },
+    {
+        "source" : "${BIN_DIR}/lib/symcrypt_plus_km.lib",
+        "dest" : "lib/symcrypt_plus_km.lib",
+        "platform" : "win32",
+        "arch" : "amd64,arm64"
+    },
+    {
+        "source" : "${BIN_DIR}/lib/symcrypt_plus_km_NoCIL.lib",
+        "dest" : "lib/symcrypt_plus_km_NoCIL.lib",
+        "platform" : "win32",
+        "arch" : "amd64,arm64"
     },
     {
         "source" : "${BIN_DIR}/dll/symcrypt.dll",

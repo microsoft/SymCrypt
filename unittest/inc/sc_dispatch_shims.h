@@ -775,6 +775,7 @@
 #define ScDispatchSymCryptRc2BlockCipher ScDispatchSymCryptGetBlockCipher(SYMCRYPT_BLOCKCIPHER_ID_RC2)
 
 // HPKE (from symcrypt_plus)
+#define ScDispatchSymCryptHpkeCheckCiphersuite(...) SCTEST_CALL_DISPATCHFN(SymCryptHpkeCheckCiphersuite, __VA_ARGS__)
 #define ScDispatchSymCryptHpkekeyAllocate(...) SCTEST_CALL_DISPATCHFN(SymCryptHpkekeyAllocate, __VA_ARGS__)
 #define ScDispatchSymCryptHpkekeyFree(...) SCTEST_CALL_DISPATCHFN(SymCryptHpkekeyFree, __VA_ARGS__)
 #define ScDispatchSymCryptHpkeSizeofKeyFormatFromParams(...) SCTEST_CALL_DISPATCHFN(SymCryptHpkeSizeofKeyFormatFromParams, __VA_ARGS__)

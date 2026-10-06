@@ -33,11 +33,6 @@
     <ClCompile Include="hpke_kem.c" />
     <ClCompile Include="hpke_kem_dhkem.c" />
   </ItemGroup>
-  <PropertyGroup Label="Configuration">
-    <TargetVersion>Windows10</TargetVersion>
-    <PlatformToolset>v143</PlatformToolset>
-    <ConfigurationType>StaticLibrary</ConfigurationType>
-  </PropertyGroup>
   <Target Name="GetDriverProjectAttributes" Returns="@(DriverProjectAttributes)" />
   <Target Name="GetPackageFiles" Returns="@(FullyQualifiedFilesToPackage)" />
 </Project>

@@ -89,9 +89,12 @@ SymCryptHpkeBuildHpkeSuiteId(
 
 //
 // labeled_ikm = "HPKE-v1" || suite_id || label || ikm
-// Maximum: version(7) + suite_id(10) + label(13) + ikm(128) = 158
+// Prefix max: version(7) + suite_id(10) + label(13) = 30. Caller ikm up to
+// SYMCRYPT_HPKE_MAX_INFO_SIZE (info is the largest ikm); ikm up to
+// SYMCRYPT_HPKE_KDF_MAX_IKM_SIZE uses the stack buffer below, larger ikm
+// heap-allocates.
 //
-#define SYMCRYPT_HPKE_LABELED_IKM_MAX \
+#define SYMCRYPT_HPKE_LABELED_IKM_STACK_SIZE \
     (SYMCRYPT_HPKE_VERSION_LABEL_SIZE + SYMCRYPT_HPKE_SUITE_ID_SIZE + SYMCRYPT_HPKE_MAX_LABEL_SIZE + SYMCRYPT_HPKE_KDF_MAX_IKM_SIZE)
 
 SYMCRYPT_ERROR
@@ -110,9 +113,12 @@ SymCryptHpkeLabeledExtract(
                                     SIZE_T                  cbPrk )
 {
     SYMCRYPT_ERROR scError;
-    BYTE labeledIkm[SYMCRYPT_HPKE_LABELED_IKM_MAX];
+    BYTE stackBuf[SYMCRYPT_HPKE_LABELED_IKM_STACK_SIZE];
+    PBYTE pbLabeledIkm = NULL;
+    PBYTE pbHeapBuf = NULL;
+    SIZE_T cbLabeledIkm = 0;
 
-    if ( cbIkm > SYMCRYPT_HPKE_KDF_MAX_IKM_SIZE )
+    if ( cbIkm > SYMCRYPT_HPKE_MAX_INFO_SIZE )
     {
         scError = SYMCRYPT_INVALID_ARGUMENT;
         goto cleanup;
@@ -122,9 +128,29 @@ SymCryptHpkeLabeledExtract(
     SYMCRYPT_ASSERT( cbLabel <= SYMCRYPT_HPKE_MAX_LABEL_SIZE );
 
     //
+    // Compute labeled_ikm size and select stack or heap buffer
+    //
+    cbLabeledIkm = SYMCRYPT_HPKE_VERSION_LABEL_SIZE + cbSuiteId + cbLabel + cbIkm;
+
+    if ( cbLabeledIkm <= sizeof(stackBuf) )
+    {
+        pbLabeledIkm = stackBuf;
+    }
+    else
+    {
+        pbHeapBuf = (PBYTE) SymCryptCallbackAlloc( cbLabeledIkm );
+        if ( pbHeapBuf == NULL )
+        {
+            scError = SYMCRYPT_MEMORY_ALLOCATION_FAILURE;
+            goto cleanup;
+        }
+        pbLabeledIkm = pbHeapBuf;
+    }
+
+    //
     // Build labeled_ikm = "HPKE-v1" || suite_id || label || ikm
     //
-    PBYTE pbCurr = labeledIkm;
+    PBYTE pbCurr = pbLabeledIkm;
 
     memcpy( pbCurr, SYMCRYPT_HPKE_VERSION_LABEL, SYMCRYPT_HPKE_VERSION_LABEL_SIZE );
     pbCurr += SYMCRYPT_HPKE_VERSION_LABEL_SIZE;
@@ -141,8 +167,7 @@ SymCryptHpkeLabeledExtract(
         pbCurr += cbIkm;
     }
 
-    SIZE_T cbLabeledIkm = (SIZE_T)( pbCurr - labeledIkm );
-    SYMCRYPT_ASSERT( cbLabeledIkm <= sizeof(labeledIkm) );
+    SYMCRYPT_ASSERT( (SIZE_T)( pbCurr - pbLabeledIkm ) == cbLabeledIkm );
 
     //
     // Extract(salt, labeled_ikm) via SymCrypt HKDF API.
@@ -150,10 +175,18 @@ SymCryptHpkeLabeledExtract(
     // uses a string of zeroes of length HashLen per the HMAC specification.
     //
     scError = SymCryptHkdfExtractPrk(
-        SymCryptHpkeHkdfMacFromId( kdfId ), labeledIkm, cbLabeledIkm, pbSalt, cbSalt, pbPrk, cbPrk );
+        SymCryptHpkeHkdfMacFromId( kdfId ), pbLabeledIkm, cbLabeledIkm, pbSalt, cbSalt, pbPrk, cbPrk );
 
 cleanup:
-    SymCryptWipeKnownSize( labeledIkm, sizeof(labeledIkm) );
+    if ( pbHeapBuf != NULL )
+    {
+        SymCryptWipe( pbHeapBuf, cbLabeledIkm );
+        SymCryptCallbackFree( pbHeapBuf );
+    }
+    else
+    {
+        SymCryptWipeKnownSize( stackBuf, sizeof(stackBuf) );
+    }
     return scError;
 }
 
@@ -643,7 +676,8 @@ SymCryptHpkeSecretExport(
         return SYMCRYPT_INVALID_ARGUMENT;
     }
 
-    if ( cbExporterContext > SYMCRYPT_HPKE_MAX_EXPORT_SIZE ||
+    if ( cbResult == 0 ||
+         cbExporterContext > SYMCRYPT_HPKE_MAX_EXPORT_SIZE ||
          cbResult          > SYMCRYPT_HPKE_MAX_EXPORT_SIZE )
     {
         return SYMCRYPT_INVALID_ARGUMENT;

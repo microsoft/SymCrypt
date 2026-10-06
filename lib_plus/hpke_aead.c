@@ -128,16 +128,41 @@ SYMCRYPT_ERROR
 SYMCRYPT_CALL
 SymCryptHpkeAeadValidateBufferSizes(
     _In_    PCSYMCRYPT_HPKECONTEXT  pHpkeContext,
+            BOOLEAN                 fSeal,
             SIZE_T                  cbPlaintext,
             SIZE_T                  cbCiphertext,
             SIZE_T                  cbAuthData )
 {
-    if ( cbCiphertext < pHpkeContext->aeadParams.cbTag )
+    SIZE_T cbTag = pHpkeContext->aeadParams.cbTag;
+
+    if ( pHpkeContext->aeadParams.aeadId == SYMCRYPT_HPKE_AEAD_ID_EXPORT_ONLY )
     {
-        return SYMCRYPT_INVALID_ARGUMENT;
+        return SYMCRYPT_INVALID_OPERATION;
     }
 
-    if ( cbPlaintext != cbCiphertext - pHpkeContext->aeadParams.cbTag )
+    // An undersized output buffer (ciphertext for Seal, plaintext for Open) is
+    // BUFFER_TOO_SMALL; any other size mismatch is INVALID_ARGUMENT.
+    if ( fSeal )
+    {
+        if ( cbCiphertext < cbTag || cbCiphertext - cbTag < cbPlaintext )
+        {
+            return SYMCRYPT_BUFFER_TOO_SMALL;
+        }
+    }
+    else
+    {
+        if ( cbCiphertext < cbTag )
+        {
+            return SYMCRYPT_INVALID_ARGUMENT;
+        }
+
+        if ( cbPlaintext < cbCiphertext - cbTag )
+        {
+            return SYMCRYPT_BUFFER_TOO_SMALL;
+        }
+    }
+
+    if ( cbPlaintext != cbCiphertext - cbTag )
     {
         return SYMCRYPT_INVALID_ARGUMENT;
     }
@@ -159,9 +184,6 @@ SymCryptHpkeAeadValidateBufferSizes(
             return SYMCRYPT_WRONG_DATA_SIZE;
         }
         return SYMCRYPT_NO_ERROR;
-
-    case SYMCRYPT_HPKE_AEAD_ID_EXPORT_ONLY:
-        return SYMCRYPT_INVALID_ARGUMENT;
 
     default:
         SYMCRYPT_ASSERT( FALSE );
@@ -187,6 +209,12 @@ SymCryptHpkeSeal(
 
     SYMCRYPT_CHECK_MAGIC( pHpkeContext );
 
+    if ( pHpkeContext->state == SYMCRYPT_HPKE_CONTEXT_STATE_RECIPIENT )
+    {
+        scError = SYMCRYPT_INVALID_OPERATION;
+        goto cleanup;
+    }
+
     if ( pHpkeContext->state != SYMCRYPT_HPKE_CONTEXT_STATE_SENDER )
     {
         scError = SYMCRYPT_INVALID_ARGUMENT;
@@ -201,7 +229,7 @@ SymCryptHpkeSeal(
     }
 
     // Validate AEAD size limits before consuming a sequence number.
-    scError = SymCryptHpkeAeadValidateBufferSizes( pHpkeContext, cbSrc, cbDst, cbAuthData );
+    scError = SymCryptHpkeAeadValidateBufferSizes( pHpkeContext, TRUE, cbSrc, cbDst, cbAuthData );
     if ( scError != SYMCRYPT_NO_ERROR )
     {
         goto cleanup;
@@ -288,6 +316,12 @@ SymCryptHpkeOpen(
 
     SYMCRYPT_CHECK_MAGIC( pHpkeContext );
 
+    if ( pHpkeContext->state == SYMCRYPT_HPKE_CONTEXT_STATE_SENDER )
+    {
+        scError = SYMCRYPT_INVALID_OPERATION;
+        goto cleanup;
+    }
+
     if ( pHpkeContext->state != SYMCRYPT_HPKE_CONTEXT_STATE_RECIPIENT )
     {
         scError = SYMCRYPT_INVALID_ARGUMENT;
@@ -300,7 +334,7 @@ SymCryptHpkeOpen(
         goto cleanup;
     }
 
-    scError = SymCryptHpkeAeadValidateBufferSizes( pHpkeContext, cbDst, cbSrc, cbAuthData );
+    scError = SymCryptHpkeAeadValidateBufferSizes( pHpkeContext, FALSE, cbDst, cbSrc, cbAuthData );
     if ( scError != SYMCRYPT_NO_ERROR )
     {
         goto cleanup;
@@ -395,7 +429,7 @@ SymCryptHpkeOpenUnordered(
         goto cleanup;
     }
 
-    scError = SymCryptHpkeAeadValidateBufferSizes( pHpkeContext, cbDst, cbSrc, cbAuthData );
+    scError = SymCryptHpkeAeadValidateBufferSizes( pHpkeContext, FALSE, cbDst, cbSrc, cbAuthData );
     if ( scError != SYMCRYPT_NO_ERROR )
     {
         goto cleanup;

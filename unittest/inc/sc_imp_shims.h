@@ -641,6 +641,7 @@
 #define ScShimSymCryptCompositeMlKemkeyGetValue(...) SCTEST_CALL_SCIMPFN(SymCryptCompositeMlKemkeyGetValue, __VA_ARGS__)
 #define ScShimSymCryptMlKemSizeofCiphertextFromParams(...) SCTEST_CALL_SCIMPFN(SymCryptMlKemSizeofCiphertextFromParams, __VA_ARGS__)
 #define ScShimSymCryptMlKemSizeofKeyFormatFromParams(...) SCTEST_CALL_SCIMPFN(SymCryptMlKemSizeofKeyFormatFromParams, __VA_ARGS__)
+#define ScShimSymCryptHpkeCheckCiphersuite(...) SCTEST_CALL_SCIMPFN(SymCryptHpkeCheckCiphersuite, __VA_ARGS__)
 #define ScShimSymCryptHpkekeyAllocate(...) SCTEST_CALL_SCIMPFN(SymCryptHpkekeyAllocate, __VA_ARGS__)
 #define ScShimSymCryptHpkekeyFree(...) SCTEST_CALL_SCIMPFN(SymCryptHpkekeyFree, __VA_ARGS__)
 #define ScShimSymCryptHpkeSizeofKeyFormatFromParams(...) SCTEST_CALL_SCIMPFN(SymCryptHpkeSizeofKeyFormatFromParams, __VA_ARGS__)

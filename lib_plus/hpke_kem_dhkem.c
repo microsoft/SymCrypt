@@ -273,6 +273,10 @@ SymCryptHpkeDhkemkeyGetValue(
         {
             return SYMCRYPT_WRONG_KEY_SIZE;
         }
+        if ( !SymCryptEckeyHasPrivateKey( pkDhkemkey->pEckey ) )
+        {
+            return SYMCRYPT_INCOMPATIBLE_FORMAT;
+        }
         return SymCryptEckeyGetValue(
             pkDhkemkey->pEckey,
             pbDst, cbDst,

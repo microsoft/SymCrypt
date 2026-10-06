@@ -58,8 +58,9 @@
 // SHA-256=32, SHA-384=48, SHA-512=64, SHAKE128=32, SHAKE256=64
 #define SYMCRYPT_HPKE_KDF_MAX_HASH_SIZE                 (64)
 
-// Maximum caller-provided IKM size for LabeledExtract.
-// Applies to info, psk, and psk_id inputs; RFC 9180 imposes no explicit limit.
+// Maximum caller-provided IKM size for psk, psk_id, and DeriveKeyPair ikm.
+// info has its own larger limit (SYMCRYPT_HPKE_MAX_INFO_SIZE).
+// HPKE RFC imposes no explicit limit.
 #define SYMCRYPT_HPKE_KDF_MAX_IKM_SIZE                  (128)
 
 //
