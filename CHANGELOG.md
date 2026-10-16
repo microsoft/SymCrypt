@@ -4,6 +4,7 @@ prior to the creation of a new release, based on the changes contained in that r
 
 - Free cached elliptic curves when unloading POSIX modules after composite key use, fixing [#63](https://github.com/microsoft/SymCrypt/issues/63).
 - Minor tweaks to HPKE SymCrypt_plus - build system, error code sanitization, documentation updates
+- Set Linux post-processed FIPS module permissions to `0755`.
 
 # Version 103.13.0
 

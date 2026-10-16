@@ -479,7 +479,7 @@ def main():
     os.chmod(args.input,
         stat.S_IRUSR | stat.S_IWUSR | stat.S_IXUSR | # User: read, write, execute
         stat.S_IRGRP | stat.S_IXGRP | # Group: read, execute
-        stat.S_IXOTH | stat.S_IXOTH) # Other: read, execute
+        stat.S_IROTH | stat.S_IXOTH) # Other: read, execute
 
     logging.info("Success!")
 
