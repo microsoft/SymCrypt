@@ -216,7 +216,7 @@ jobs:
 
     - task: PythonScript@0
       displayName: 'Package generic Linux module'
-      condition: ne(variables.lvbs, true)
+      condition: and(succeeded(), ne(variables.lvbs, true))
       inputs:
         scriptSource: 'filePath'
         scriptPath: scripts/package.py
@@ -226,7 +226,7 @@ jobs:
 
     - task: PythonScript@0
       displayName: 'Package LVBS bits'
-      condition: eq(variables.lvbs, true)
+      condition: and(succeeded(), eq(variables.lvbs, true))
       inputs:
         scriptSource: 'filePath'
         scriptPath: scripts/package.py
@@ -245,7 +245,7 @@ jobs:
 
     - task: PythonScript@0
       displayName: 'Package OpenEnclave module'
-      condition: eq(variables.PACKAGE_OE, 'true')
+      condition: and(succeeded(), eq(variables.PACKAGE_OE, 'true'))
       inputs:
         scriptSource: 'filePath'
         scriptPath: scripts/package.py

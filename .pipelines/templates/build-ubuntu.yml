@@ -131,18 +131,24 @@ jobs:
 
   steps:
     - script: |
-        apt-get update -y
-      continueOnError: true
+        set -e
+        # Network isolation blocks archive.ubuntu.com; use the approved Azure mirror.
+        for source in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
+          if [ -f "$source" ]; then
+            sed -i 's|://archive\.ubuntu\.com/ubuntu|://azure.archive.ubuntu.com/ubuntu|g' "$source"
+          fi
+        done
+        apt-get --error-on=any update
       displayName: 'Update package manager'
 
     - script: |
         apt-get install -y clang
-      condition: contains(variables.preset, 'Clang')
+      condition: and(succeeded(), contains(variables.preset, 'Clang'))
       displayName: 'Install Clang'
 
     - script: |
         apt-get install -y libssl-dev
-      condition: eq(variables.openssl, true)
+      condition: and(succeeded(), eq(variables.openssl, true))
       displayName: 'Install OpenSSL development libraries'
 
     - script: |
@@ -150,17 +156,17 @@ jobs:
 
         # Create a symlink for asm-generic to work around error finding asm/errno.h on Ubuntu 22.04
         ln -s /usr/include/asm-generic /usr/include/asm
-      condition: eq(variables.targetArch, 'X86')
+      condition: and(succeeded(), eq(variables.targetArch, 'X86'))
       displayName: 'Install x86 headers and libraries'
 
     - script: |
         apt-get install -y binutils-aarch64-linux-gnu gcc-aarch64-linux-gnu g++-aarch64-linux-gnu qemu-user
-      condition: and(eq(variables.targetArch, 'ARM64'), ${{ ne(parameters.hostArch, 'ARM64') }})
+      condition: and(succeeded(), eq(variables.targetArch, 'ARM64'), ${{ ne(parameters.hostArch, 'ARM64') }})
       displayName: 'Install arm64 cross-compilation tools'
 
     - script: |
         apt-get install -y gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf
-      condition: eq(variables.targetArch, 'ARM')
+      condition: and(succeeded(), eq(variables.targetArch, 'ARM'))
       displayName: 'Install ARM cross-compilation tools'
 
     - task: PipAuthenticate@1
@@ -173,7 +179,7 @@ jobs:
 
     - task: UniversalPackages@0
       displayName: 'Download OP-TEE TA dev kit'
-      condition: eq(variables.optee, true)
+      condition: and(succeeded(), eq(variables.optee, true))
       inputs:
         command: download
         vstsFeed: 'OS/SymCrypt-Overlake-FW-Local'
@@ -183,7 +189,7 @@ jobs:
 
     - script: |
         tar -xzf ./3rdparty/optee/prod/optee_ta_dev_kit.tar.gz -C ./3rdparty/optee/
-      condition: eq(variables.optee, true)
+      condition: and(succeeded(), eq(variables.optee, true))
       displayName: 'Extract OP-TEE TA dev kit'
 
     # Conditionally setting job variables based on matrix variables doesn't work, probably due to
@@ -222,7 +228,7 @@ jobs:
 
     - task: PythonScript@0
       displayName: 'Package generic Linux module'
-      condition: ne(variables.optee, true)
+      condition: and(succeeded(), ne(variables.optee, true))
       inputs:
         scriptSource: 'filePath'
         scriptPath: scripts/package.py
@@ -231,7 +237,7 @@ jobs:
 
     - task: PythonScript@0
       displayName: 'Package OP-TEE bits'
-      condition: eq(variables.optee, true)
+      condition: and(succeeded(), eq(variables.optee, true))
       inputs:
         scriptSource: 'filePath'
         scriptPath: scripts/package.py
@@ -249,7 +255,7 @@ jobs:
 
     - task: PythonScript@0
       displayName: 'Package OpenEnclave module'
-      condition: eq(variables.PACKAGE_OE, 'true')
+      condition: and(succeeded(), eq(variables.PACKAGE_OE, 'true'))
       inputs:
         scriptSource: 'filePath'
         scriptPath: scripts/package.py
