@@ -13198,6 +13198,38 @@ template<>
 VOID
 CleanupSymCryptPerfCaches<ImpXxx>()
 {
+    for( auto &entry : CONCAT2(g_precomputedMlKemKeys, ImpXxx) )
+    {
+        if( entry.pkMlKemkey != NULL )
+        {
+            ScShimSymCryptMlKemkeyFree( entry.pkMlKemkey );
+            entry.pkMlKemkey = NULL;
+        }
+    }
+    for( auto &entry : CONCAT2(g_precomputedCompositeMlKemKeys, ImpXxx) )
+    {
+        if( entry.pkCompositeMlKemkey != NULL )
+        {
+            ScShimSymCryptCompositeMlKemkeyFree( entry.pkCompositeMlKemkey );
+            entry.pkCompositeMlKemkey = NULL;
+        }
+    }
+    for( auto &entry : CONCAT2(g_precomputedMlDsaKeys, ImpXxx) )
+    {
+        if( entry.pkMlDsakey != NULL )
+        {
+            ScShimSymCryptMlDsakeyFree( entry.pkMlDsakey );
+            entry.pkMlDsakey = NULL;
+        }
+    }
+    for( auto &entry : CONCAT2(g_precomputedCompositeMlDsaKeys, ImpXxx) )
+    {
+        if( entry.pkCompositeMlDsakey != NULL )
+        {
+            ScShimSymCryptCompositeMlDsakeyFree( entry.pkCompositeMlDsakey );
+            entry.pkCompositeMlDsakey = NULL;
+        }
+    }
     for( auto &entry : CONCAT2(g_precomputedRsaKeys, ImpXxx) )
     {
         if( entry.pkRsakey != NULL )
