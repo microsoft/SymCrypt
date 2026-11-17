@@ -389,8 +389,8 @@ SymCryptXmssSetParams(
         goto cleanup;
     }
 
-    // Output size n can at most be equal to the hash output size
-    if (cbHashOutput == 0 ||
+    // Output size n must be at least 8 bytes and can at most be equal to the hash output size
+    if (cbHashOutput < sizeof(UINT64) ||
         cbHashOutput > pHash->resultSize ||
         cbHashOutput > SYMCRYPT_HASH_MAX_RESULT_SIZE)
     {

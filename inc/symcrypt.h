@@ -9345,7 +9345,7 @@ SymCryptXmssSetParams(
 //
 // Requirements:
 //
-//      cbHashOutput must be nonzero, must be less than or equal to pHash->resultSize,
+//      cbHashOutput must be at least 8, must be less than or equal to pHash->resultSize,
 //      and must be less than or equal to SYMCRYPT_HASH_MAX_RESULT_SIZE
 //
 //      nWinternitzWidth must be one of 1, 2, 4, or 8

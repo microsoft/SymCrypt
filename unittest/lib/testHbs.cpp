@@ -516,6 +516,50 @@ testXmssCustomParameters()
     PCSYMCRYPT_HASH pHash = SymCryptSha256Algorithm;
 
     //
+    // Test the minimum hash output size
+    //
+    scError = ScDispatchSymCryptXmssSetParams(
+        &params,
+        0,
+        pHash,
+        7,  // n
+        4,  // w
+        1,  // h
+        1,  // d
+        1); // cbPrefix
+    CHECK(scError == SYMCRYPT_INVALID_ARGUMENT, "?");
+
+    scError = ScDispatchSymCryptXmssSetParams(
+        &params,
+        0,
+        pHash,
+        8,  // n
+        4,  // w
+        1,  // h
+        1,  // d
+        1); // cbPrefix
+    CHECK(scError == SYMCRYPT_NO_ERROR, "?");
+
+    pKey = ScDispatchSymCryptXmsskeyAllocate(&params, 0);
+    CHECK(pKey != nullptr, "?");
+
+    scError = ScDispatchSymCryptXmsskeyGenerate(pKey, 0);
+    CHECK(scError == SYMCRYPT_NO_ERROR, "?");
+
+    cbSignature = ScDispatchSymCryptXmssSizeofSignatureFromParams(&params);
+    pbSignature = new BYTE[cbSignature];
+    CHECK(pbSignature != nullptr, "?");
+
+    scError = ScDispatchSymCryptXmssSign(pKey, msg, sizeof(msg), 0, pbSignature, cbSignature);
+    CHECK(scError == SYMCRYPT_NO_ERROR, "?");
+
+    scError = ScDispatchSymCryptXmssVerify(pKey, msg, sizeof(msg), 0, pbSignature, cbSignature);
+    CHECK(scError == SYMCRYPT_NO_ERROR, "?");
+
+    delete[] pbSignature;
+    ScDispatchSymCryptXmsskeyFree(pKey);
+
+    //
     // Test varying Winternitz lengths with custom tree heights
     //
     for (UINT8 w = 1; w <= 8; w <<= 1)
