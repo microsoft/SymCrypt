@@ -1198,6 +1198,7 @@ C_ASSERT(sizeof(SYMCRYPT_SHAKE256_STATE_EXPORT_BLOB) == SYMCRYPT_SHAKE256_STATE_
 
 #define GCM_YMM_MINBLOCKS 16
 #define CBC_YMM_MINBLOCKS 16
+#define CBC_ZMM_MINBLOCKS 10
 
 extern const SYMCRYPT_BLOCKCIPHER SymCryptAesBlockCipherNoOpt;
 
@@ -1418,6 +1419,16 @@ SymCryptAesCbcDecryptYmm(
     _In_reads_( cbData )                        PCBYTE                      pbSrc,
     _Out_writes_( cbData )                      PBYTE                       pbDst,
     _In_range_( CBC_YMM_MINBLOCKS * SYMCRYPT_AES_BLOCK_SIZE, SIZE_MAX )
+                                                SIZE_T                      cbData );
+
+VOID
+SYMCRYPT_CALL
+SymCryptAesCbcDecryptZmm(
+    _In_                                        PCSYMCRYPT_AES_EXPANDED_KEY pExpandedKey,
+    _Inout_updates_( SYMCRYPT_AES_BLOCK_SIZE )  PBYTE                       pbChainingValue,
+    _In_reads_( cbData )                        PCBYTE                      pbSrc,
+    _Out_writes_( cbData )                      PBYTE                       pbDst,
+    _In_range_( CBC_ZMM_MINBLOCKS * SYMCRYPT_AES_BLOCK_SIZE, SIZE_MAX )
                                                 SIZE_T                      cbData );
 
 VOID

@@ -111,6 +111,108 @@
     c3 = _mm512_aesdeclast_epi128( c3, roundkeys ); \
 };
 
+#define AES_DECRYPT_ZMM_4096( pExpandedKey, c0, c1, c2, c3, c4, c5, c6, c7 ) \
+{ \
+    const BYTE (*keyPtr)[4][4]; \
+    const BYTE (*keyLimit)[4][4]; \
+    __m512i roundkeys; \
+\
+    keyPtr = pExpandedKey->lastEncRoundKey; \
+    keyLimit = pExpandedKey->lastDecRoundKey; \
+\
+    roundkeys = _mm512_broadcast_i32x4( _mm_loadu_si128( (__m128i *) keyPtr ) ); \
+    keyPtr ++; \
+\
+    c0 = _mm512_xor_si512( c0, roundkeys ); \
+    c1 = _mm512_xor_si512( c1, roundkeys ); \
+    c2 = _mm512_xor_si512( c2, roundkeys ); \
+    c3 = _mm512_xor_si512( c3, roundkeys ); \
+    c4 = _mm512_xor_si512( c4, roundkeys ); \
+    c5 = _mm512_xor_si512( c5, roundkeys ); \
+    c6 = _mm512_xor_si512( c6, roundkeys ); \
+    c7 = _mm512_xor_si512( c7, roundkeys ); \
+\
+    do \
+    { \
+        roundkeys = _mm512_broadcast_i32x4( _mm_loadu_si128( (__m128i *) keyPtr ) ); \
+        keyPtr ++; \
+        c0 = _mm512_aesdec_epi128( c0, roundkeys ); \
+        c1 = _mm512_aesdec_epi128( c1, roundkeys ); \
+        c2 = _mm512_aesdec_epi128( c2, roundkeys ); \
+        c3 = _mm512_aesdec_epi128( c3, roundkeys ); \
+        c4 = _mm512_aesdec_epi128( c4, roundkeys ); \
+        c5 = _mm512_aesdec_epi128( c5, roundkeys ); \
+        c6 = _mm512_aesdec_epi128( c6, roundkeys ); \
+        c7 = _mm512_aesdec_epi128( c7, roundkeys ); \
+    } while( keyPtr < keyLimit ); \
+\
+    roundkeys = _mm512_broadcast_i32x4( _mm_loadu_si128( (__m128i *) keyPtr ) ); \
+\
+    c0 = _mm512_aesdeclast_epi128( c0, roundkeys ); \
+    c1 = _mm512_aesdeclast_epi128( c1, roundkeys ); \
+    c2 = _mm512_aesdeclast_epi128( c2, roundkeys ); \
+    c3 = _mm512_aesdeclast_epi128( c3, roundkeys ); \
+    c4 = _mm512_aesdeclast_epi128( c4, roundkeys ); \
+    c5 = _mm512_aesdeclast_epi128( c5, roundkeys ); \
+    c6 = _mm512_aesdeclast_epi128( c6, roundkeys ); \
+    c7 = _mm512_aesdeclast_epi128( c7, roundkeys ); \
+};
+
+#define AES_DECRYPT_ZMM_1024( pExpandedKey, c0, c1 ) \
+{ \
+    const BYTE (*keyPtr)[4][4]; \
+    const BYTE (*keyLimit)[4][4]; \
+    __m512i roundkeys; \
+\
+    keyPtr = pExpandedKey->lastEncRoundKey; \
+    keyLimit = pExpandedKey->lastDecRoundKey; \
+\
+    roundkeys = _mm512_broadcast_i32x4( _mm_loadu_si128( (__m128i *) keyPtr ) ); \
+    keyPtr ++; \
+\
+    c0 = _mm512_xor_si512( c0, roundkeys ); \
+    c1 = _mm512_xor_si512( c1, roundkeys ); \
+\
+    do \
+    { \
+        roundkeys = _mm512_broadcast_i32x4( _mm_loadu_si128( (__m128i *) keyPtr ) ); \
+        keyPtr ++; \
+        c0 = _mm512_aesdec_epi128( c0, roundkeys ); \
+        c1 = _mm512_aesdec_epi128( c1, roundkeys ); \
+    } while( keyPtr < keyLimit ); \
+\
+    roundkeys = _mm512_broadcast_i32x4( _mm_loadu_si128( (__m128i *) keyPtr ) ); \
+\
+    c0 = _mm512_aesdeclast_epi128( c0, roundkeys ); \
+    c1 = _mm512_aesdeclast_epi128( c1, roundkeys ); \
+};
+
+#define AES_DECRYPT_ZMM_512( pExpandedKey, c0 ) \
+{ \
+    const BYTE (*keyPtr)[4][4]; \
+    const BYTE (*keyLimit)[4][4]; \
+    __m512i roundkeys; \
+\
+    keyPtr = pExpandedKey->lastEncRoundKey; \
+    keyLimit = pExpandedKey->lastDecRoundKey; \
+\
+    roundkeys = _mm512_broadcast_i32x4( _mm_loadu_si128( (__m128i *) keyPtr ) ); \
+    keyPtr ++; \
+\
+    c0 = _mm512_xor_si512( c0, roundkeys ); \
+\
+    do \
+    { \
+        roundkeys = _mm512_broadcast_i32x4( _mm_loadu_si128( (__m128i *) keyPtr ) ); \
+        keyPtr ++; \
+        c0 = _mm512_aesdec_epi128( c0, roundkeys ); \
+    } while( keyPtr < keyLimit ); \
+\
+    roundkeys = _mm512_broadcast_i32x4( _mm_loadu_si128( (__m128i *) keyPtr ) ); \
+\
+    c0 = _mm512_aesdeclast_epi128( c0, roundkeys ); \
+};
+
 VOID
 SYMCRYPT_CALL
 SymCryptXtsAesEncryptDataUnitZmm_2048(
@@ -341,6 +443,216 @@ SymCryptXtsAesDecryptDataUnitZmm_2048(
     else {
         _mm256_zeroupper();
     }
+}
+
+//
+// AES-CBC decrypt using ZMM (VAES-512) intrinsics.
+//
+// Layout: each ZMM register holds 4 AES blocks in memory order:
+//     d = [ ct0 | ct1 | ct2 | ct3 ]   (low 128 bits = lowest address)
+//
+// CBC chaining: pt[i] = dec( ct[i] ) ^ ct[i-1]. After AES-decrypt of each d_n,
+// we XOR with a ZMM containing the four ciphertext blocks that immediately
+// precede those in d_n, i.e. [ ct_{4n-1} | ct_{4n} | ct_{4n+1} | ct_{4n+2} ].
+//
+// _mm512_alignr_epi64(a, b, 6) concatenates [b|a] as 16 qwords and returns
+// qwords [6..13]. With a = d_n and b = d_{n-1}, that yields exactly
+// [ d_{n-1}.block3 | d_n.block0 | d_n.block1 | d_n.block2 ] — the previous-
+// ciphertext mask we need.
+//
+// Process 32 blocks per main-loop iteration, then 16/8/4-block residues and a
+// masked 1-3-block tail. Keep small residues narrow to avoid extra AES rounds
+// on unused lanes.
+//
+VOID
+SYMCRYPT_CALL
+SymCryptAesCbcDecryptZmm(
+    _In_                                        PCSYMCRYPT_AES_EXPANDED_KEY pExpandedKey,
+    _Inout_updates_( SYMCRYPT_AES_BLOCK_SIZE )  PBYTE                       pbChainingValue,
+    _In_reads_( cbData )                        PCBYTE                      pbSrc,
+    _Out_writes_( cbData )                      PBYTE                       pbDst,
+    _In_range_( CBC_ZMM_MINBLOCKS * SYMCRYPT_AES_BLOCK_SIZE, SIZE_MAX )
+                                                SIZE_T                      cbData )
+{
+    __m512i c0, c1, c2, c3, c4, c5, c6, c7;
+    __m512i d0, d1, d2, d3, d4, d5, d6, d7;
+    __m512i chainZmm;
+    __m128i lastCiphertext;
+    SIZE_T  nBlocks;
+
+    SYMCRYPT_ASSERT( cbData >= CBC_ZMM_MINBLOCKS * SYMCRYPT_AES_BLOCK_SIZE );
+    SYMCRYPT_ASSERT( (cbData & (SYMCRYPT_AES_BLOCK_SIZE - 1)) == 0 );
+
+    nBlocks = cbData / SYMCRYPT_AES_BLOCK_SIZE;
+
+    // Preserve the final IV before any in-place output can overwrite it.
+    lastCiphertext = _mm_loadu_si128( (__m128i *) (pbSrc + cbData - SYMCRYPT_AES_BLOCK_SIZE) );
+
+    // Broadcast the initial chain value into all four lanes of chainZmm. Only
+    // the high lane (block 3) is consumed by the first alignr; broadcasting
+    // is the cheapest way to materialize it.
+    chainZmm = _mm512_broadcast_i32x4( _mm_loadu_si128( (__m128i *) pbChainingValue ) );
+    _mm_storeu_si128( (__m128i *) pbChainingValue, lastCiphertext );
+
+    //
+    // Main loop: 32 blocks (8 ZMM registers x 4 blocks each) per iteration.
+    //
+    while( nBlocks >= 32 )
+    {
+        d0 = _mm512_loadu_si512( (__m512i *) (pbSrc +  0 * SYMCRYPT_AES_BLOCK_SIZE) );
+        d1 = _mm512_loadu_si512( (__m512i *) (pbSrc +  4 * SYMCRYPT_AES_BLOCK_SIZE) );
+        d2 = _mm512_loadu_si512( (__m512i *) (pbSrc +  8 * SYMCRYPT_AES_BLOCK_SIZE) );
+        d3 = _mm512_loadu_si512( (__m512i *) (pbSrc + 12 * SYMCRYPT_AES_BLOCK_SIZE) );
+        d4 = _mm512_loadu_si512( (__m512i *) (pbSrc + 16 * SYMCRYPT_AES_BLOCK_SIZE) );
+        d5 = _mm512_loadu_si512( (__m512i *) (pbSrc + 20 * SYMCRYPT_AES_BLOCK_SIZE) );
+        d6 = _mm512_loadu_si512( (__m512i *) (pbSrc + 24 * SYMCRYPT_AES_BLOCK_SIZE) );
+        d7 = _mm512_loadu_si512( (__m512i *) (pbSrc + 28 * SYMCRYPT_AES_BLOCK_SIZE) );
+
+        c0 = d0;
+        c1 = d1;
+        c2 = d2;
+        c3 = d3;
+        c4 = d4;
+        c5 = d5;
+        c6 = d6;
+        c7 = d7;
+
+        AES_DECRYPT_ZMM_4096( pExpandedKey, c0, c1, c2, c3, c4, c5, c6, c7 );
+
+        c0 = _mm512_xor_si512( c0, _mm512_alignr_epi64( d0, chainZmm, 6 ) );
+        c1 = _mm512_xor_si512( c1, _mm512_alignr_epi64( d1, d0, 6 ) );
+        c2 = _mm512_xor_si512( c2, _mm512_alignr_epi64( d2, d1, 6 ) );
+        c3 = _mm512_xor_si512( c3, _mm512_alignr_epi64( d3, d2, 6 ) );
+        c4 = _mm512_xor_si512( c4, _mm512_alignr_epi64( d4, d3, 6 ) );
+        c5 = _mm512_xor_si512( c5, _mm512_alignr_epi64( d5, d4, 6 ) );
+        c6 = _mm512_xor_si512( c6, _mm512_alignr_epi64( d6, d5, 6 ) );
+        c7 = _mm512_xor_si512( c7, _mm512_alignr_epi64( d7, d6, 6 ) );
+
+        // Carry the last ciphertext ZMM forward; its block 3 (highest lane)
+        // is the most recent ciphertext, which is what the next iteration's
+        // first alignr will consume.
+        chainZmm = d7;
+
+        _mm512_storeu_si512( (__m512i *) (pbDst +  0 * SYMCRYPT_AES_BLOCK_SIZE), c0 );
+        _mm512_storeu_si512( (__m512i *) (pbDst +  4 * SYMCRYPT_AES_BLOCK_SIZE), c1 );
+        _mm512_storeu_si512( (__m512i *) (pbDst +  8 * SYMCRYPT_AES_BLOCK_SIZE), c2 );
+        _mm512_storeu_si512( (__m512i *) (pbDst + 12 * SYMCRYPT_AES_BLOCK_SIZE), c3 );
+        _mm512_storeu_si512( (__m512i *) (pbDst + 16 * SYMCRYPT_AES_BLOCK_SIZE), c4 );
+        _mm512_storeu_si512( (__m512i *) (pbDst + 20 * SYMCRYPT_AES_BLOCK_SIZE), c5 );
+        _mm512_storeu_si512( (__m512i *) (pbDst + 24 * SYMCRYPT_AES_BLOCK_SIZE), c6 );
+        _mm512_storeu_si512( (__m512i *) (pbDst + 28 * SYMCRYPT_AES_BLOCK_SIZE), c7 );
+
+        pbSrc   += 32 * SYMCRYPT_AES_BLOCK_SIZE;
+        pbDst   += 32 * SYMCRYPT_AES_BLOCK_SIZE;
+        nBlocks -= 32;
+    }
+
+    //
+    // 16-block ZMM residue (4 ZMM registers). At most one iteration: handles
+    // residues of 16..31 blocks down to 0..15. Using 4 parallel ZMM chains
+    // hides AES latency (14 rounds × 4 cycles = 56 cycle critical path), which
+    // a single-ZMM 4-block loop cannot.
+    //
+    if( nBlocks >= 16 )
+    {
+        d0 = _mm512_loadu_si512( (__m512i *) (pbSrc +  0 * SYMCRYPT_AES_BLOCK_SIZE) );
+        d1 = _mm512_loadu_si512( (__m512i *) (pbSrc +  4 * SYMCRYPT_AES_BLOCK_SIZE) );
+        d2 = _mm512_loadu_si512( (__m512i *) (pbSrc +  8 * SYMCRYPT_AES_BLOCK_SIZE) );
+        d3 = _mm512_loadu_si512( (__m512i *) (pbSrc + 12 * SYMCRYPT_AES_BLOCK_SIZE) );
+
+        c0 = d0;
+        c1 = d1;
+        c2 = d2;
+        c3 = d3;
+
+        AES_DECRYPT_ZMM_2048( pExpandedKey, c0, c1, c2, c3 );
+
+        c0 = _mm512_xor_si512( c0, _mm512_alignr_epi64( d0, chainZmm, 6 ) );
+        c1 = _mm512_xor_si512( c1, _mm512_alignr_epi64( d1, d0, 6 ) );
+        c2 = _mm512_xor_si512( c2, _mm512_alignr_epi64( d2, d1, 6 ) );
+        c3 = _mm512_xor_si512( c3, _mm512_alignr_epi64( d3, d2, 6 ) );
+
+        chainZmm = d3;
+
+        _mm512_storeu_si512( (__m512i *) (pbDst +  0 * SYMCRYPT_AES_BLOCK_SIZE), c0 );
+        _mm512_storeu_si512( (__m512i *) (pbDst +  4 * SYMCRYPT_AES_BLOCK_SIZE), c1 );
+        _mm512_storeu_si512( (__m512i *) (pbDst +  8 * SYMCRYPT_AES_BLOCK_SIZE), c2 );
+        _mm512_storeu_si512( (__m512i *) (pbDst + 12 * SYMCRYPT_AES_BLOCK_SIZE), c3 );
+
+        pbSrc   += 16 * SYMCRYPT_AES_BLOCK_SIZE;
+        pbDst   += 16 * SYMCRYPT_AES_BLOCK_SIZE;
+        nBlocks -= 16;
+    }
+
+    //
+    // 8-block ZMM residue (2 ZMM registers), at most one iteration: handles
+    // remaining residues of 8..15 down to 0..7.
+    //
+    if( nBlocks >= 8 )
+    {
+        d0 = _mm512_loadu_si512( (__m512i *) (pbSrc + 0 * SYMCRYPT_AES_BLOCK_SIZE) );
+        d1 = _mm512_loadu_si512( (__m512i *) (pbSrc + 4 * SYMCRYPT_AES_BLOCK_SIZE) );
+
+        c0 = d0;
+        c1 = d1;
+
+        AES_DECRYPT_ZMM_1024( pExpandedKey, c0, c1 );
+
+        c0 = _mm512_xor_si512( c0, _mm512_alignr_epi64( d0, chainZmm, 6 ) );
+        c1 = _mm512_xor_si512( c1, _mm512_alignr_epi64( d1, d0, 6 ) );
+
+        chainZmm = d1;
+
+        _mm512_storeu_si512( (__m512i *) (pbDst + 0 * SYMCRYPT_AES_BLOCK_SIZE), c0 );
+        _mm512_storeu_si512( (__m512i *) (pbDst + 4 * SYMCRYPT_AES_BLOCK_SIZE), c1 );
+
+        pbSrc   += 8 * SYMCRYPT_AES_BLOCK_SIZE;
+        pbDst   += 8 * SYMCRYPT_AES_BLOCK_SIZE;
+        nBlocks -= 8;
+    }
+
+    //
+    // 4-block ZMM residue (1 ZMM register), at most one iteration: handles
+    // remaining residues of 4..7 down to 0..3.
+    //
+    if( nBlocks >= 4 )
+    {
+        d0 = _mm512_loadu_si512( (__m512i *) pbSrc );
+        c0 = d0;
+
+        AES_DECRYPT_ZMM_512( pExpandedKey, c0 );
+
+        c0 = _mm512_xor_si512( c0, _mm512_alignr_epi64( d0, chainZmm, 6 ) );
+        chainZmm = d0;
+
+        _mm512_storeu_si512( (__m512i *) pbDst, c0 );
+
+        pbSrc   += 4 * SYMCRYPT_AES_BLOCK_SIZE;
+        pbDst   += 4 * SYMCRYPT_AES_BLOCK_SIZE;
+        nBlocks -= 4;
+    }
+
+    //
+    // Masked 1-3 block tail. m0 enables the low (nBlocks * 4) 32-bit lanes,
+    // which corresponds to nBlocks 128-bit AES blocks. The masked load zeros
+    // the unused lanes, so the alignr / AES / store all operate on a defined
+    // ZMM whose useful contents are in lanes [0, nBlocks).
+    //
+    if( nBlocks > 0 )
+    {
+        __mmask16 m0 = (__mmask16)( (1u << ((unsigned)nBlocks * 4)) - 1 );
+
+        d0 = _mm512_maskz_loadu_epi32( m0, (__m512i *) pbSrc );
+        c0 = d0;
+
+        AES_DECRYPT_ZMM_512( pExpandedKey, c0 );
+
+        c0 = _mm512_xor_si512( c0, _mm512_alignr_epi64( d0, chainZmm, 6 ) );
+
+        _mm512_mask_storeu_epi32( pbDst, m0, c0 );
+    }
+
+    _mm256_zeroupper();
 }
 
 //

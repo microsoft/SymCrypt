@@ -221,11 +221,17 @@ SymCryptAesCbcDecrypt(
 #if SYMCRYPT_CPU_AMD64
     SYMCRYPT_EXTENDED_SAVE_DATA  SaveData;
 
-    // To enable testing of fallback paths, we still call SaveYmm gracefully fall back if it fails.
-    // In (production) user mode, this function is a no-op and will be compiled out. In the unit
-    // tests, SaveYmm may fail even when SYMCRYPT_CPU_FEATURE_SAVEYMM_NOFAIL is present.
-    if( SYMCRYPT_CPU_FEATURES_PRESENT( SYMCRYPT_CPU_FEATURES_FOR_VAES_256_CODE | SYMCRYPT_CPU_FEATURE_SAVEYMM_NOFAIL ) &&
-        cbData >= CBC_YMM_MINBLOCKS * SYMCRYPT_AES_BLOCK_SIZE &&
+    // To enable testing of fallback paths, we still call Save{Ymm,Zmm} and gracefully fall back
+    // if it fails. In (production) user mode, those functions are no-ops and will be compiled
+    // out. In the unit tests they may fail even when SAVE{YMM,ZMM}_NOFAIL is present.
+    if( cbData >= CBC_ZMM_MINBLOCKS * SYMCRYPT_AES_BLOCK_SIZE &&
+        SYMCRYPT_CPU_FEATURES_PRESENT( SYMCRYPT_CPU_FEATURES_FOR_VAES_512_CODE | SYMCRYPT_CPU_FEATURE_SAVEZMM_NOFAIL ) &&
+        SymCryptSaveZmm( &SaveData ) == SYMCRYPT_NO_ERROR )
+    {
+        SymCryptAesCbcDecryptZmm( pExpandedKey, pbChainingValue, pbSrc, pbDst, cbData );
+        SymCryptRestoreZmm( &SaveData );
+    } else if( cbData >= CBC_YMM_MINBLOCKS * SYMCRYPT_AES_BLOCK_SIZE &&
+        SYMCRYPT_CPU_FEATURES_PRESENT( SYMCRYPT_CPU_FEATURES_FOR_VAES_256_CODE | SYMCRYPT_CPU_FEATURE_SAVEYMM_NOFAIL ) &&
         SymCryptSaveYmm( &SaveData ) == SYMCRYPT_NO_ERROR )
     {
         SymCryptAesCbcDecryptYmm( pExpandedKey, pbChainingValue, pbSrc, pbDst, cbData );

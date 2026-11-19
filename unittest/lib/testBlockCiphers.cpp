@@ -404,6 +404,104 @@ testBlockCipherRandom( BlockCipherMultiImp * pImp, int rrep, SIZE_T keyLen, PCBY
 
 
 VOID
+testAesCbcBoundaries( BlockCipherMultiImp * pMultiImp )
+{
+    const SIZE_T cbMax = 96 * SYMCRYPT_AES_BLOCK_SIZE;
+    BYTE key[32];
+    BYTE iv[SYMCRYPT_AES_BLOCK_SIZE];
+    BYTE plaintext[cbMax];
+    BYTE ciphertext[cbMax];
+    BYTE src[cbMax + 64];
+    BYTE dst[cbMax + 64];
+    BYTE chain[SYMCRYPT_AES_BLOCK_SIZE];
+    SYMCRYPT_AES_EXPANDED_KEY expandedKey;
+    const SIZE_T offsets[] = { 16, 17, 31 };
+
+    for( SIZE_T i = 0; i < sizeof( key ); i++ )
+    {
+        key[i] = (BYTE) i;
+    }
+    for( SIZE_T i = 0; i < sizeof( iv ); i++ )
+    {
+        iv[i] = (BYTE) (0x80 + i);
+    }
+    for( SIZE_T i = 0; i < cbMax; i++ )
+    {
+        plaintext[i] = (BYTE) (i * 13 + i / 16);
+    }
+
+    for( SIZE_T cbKey = 16; cbKey <= sizeof( key ); cbKey += 8 )
+    {
+        CHECK( SymCryptAesExpandKey( &expandedKey, key, cbKey ) == SYMCRYPT_NO_ERROR, "AES key" );
+        memcpy( chain, iv, sizeof( chain ) );
+        for( SIZE_T pos = 0; pos < cbMax; pos += SYMCRYPT_AES_BLOCK_SIZE )
+        {
+            for( SIZE_T i = 0; i < sizeof( chain ); i++ )
+            {
+                chain[i] ^= plaintext[pos + i];
+            }
+            SymCryptAesEncrypt( &expandedKey, chain, chain );
+            memcpy( ciphertext + pos, chain, sizeof( chain ) );
+        }
+
+        for( auto pImp : pMultiImp->m_imps )
+        {
+            if( !NT_SUCCESS( pImp->setKey( key, cbKey ) ) )
+            {
+                continue;
+            }
+            for( SIZE_T cbData = 0; cbData <= cbMax; cbData += SYMCRYPT_AES_BLOCK_SIZE )
+            {
+                PCBYTE pbExpectedChain = cbData == 0 ? iv : ciphertext + cbData - sizeof( chain );
+                for( SIZE_T offset : offsets )
+                {
+                    for( UINT32 flags = 0; flags < 8; flags++ )
+                    {
+                        BOOL decrypt = (flags & 1) != 0;
+                        BOOL inPlace = (flags & 2) != 0;
+                        BOOL piecewise = (flags & 4) != 0;
+                        PCBYTE pbInput = decrypt ? ciphertext : plaintext;
+                        PCBYTE pbExpected = decrypt ? plaintext : ciphertext;
+                        PBYTE pbDst = dst + offset;
+                        PCBYTE pbSrc = inPlace ? pbDst : src + offset;
+                        SIZE_T cbFirst = piecewise ?
+                            (cbData / (2 * SYMCRYPT_AES_BLOCK_SIZE)) * SYMCRYPT_AES_BLOCK_SIZE : cbData;
+
+                        memset( dst, 0xa5, sizeof( dst ) );
+                        memcpy( inPlace ? pbDst : src + offset, pbInput, cbData );
+                        memcpy( chain, iv, sizeof( chain ) );
+                        for( SIZE_T part = 0; part < (piecewise ? 2u : 1u); part++ )
+                        {
+                            SIZE_T pos = part == 0 ? 0 : cbFirst;
+                            SIZE_T len = part == 0 ? cbFirst : cbData - cbFirst;
+                            if( decrypt )
+                            {
+                                pImp->decrypt( chain, sizeof( chain ), pbSrc + pos, pbDst + pos, len );
+                            }
+                            else
+                            {
+                                pImp->encrypt( chain, sizeof( chain ), pbSrc + pos, pbDst + pos, len );
+                            }
+                        }
+                        CHECK( memcmp( pbDst, pbExpected, cbData ) == 0, "AES-CBC boundary data" );
+                        CHECK( memcmp( chain, pbExpectedChain, sizeof( chain ) ) == 0, "AES-CBC boundary IV" );
+                        for( SIZE_T i = 0; i < offset; i++ )
+                        {
+                            CHECK( dst[i] == 0xa5, "AES-CBC write before output" );
+                        }
+                        for( SIZE_T i = offset + cbData; i < sizeof( dst ); i++ )
+                        {
+                            CHECK( dst[i] == 0xa5, "AES-CBC write after output" );
+                        }
+                    }
+                }
+            }
+        }
+    }
+    SymCryptWipeKnownSize( &expandedKey, sizeof( expandedKey ) );
+}
+
+VOID
 testBlockCipherKats()
 {
     std::unique_ptr<KatData> katBlockCipher( getCustomResource( "kat_blockcipher.dat", "KAT_BLOCK_CIPHER" ) );
@@ -441,6 +539,10 @@ testBlockCipherKats()
                 iprint( "%s%s", sep.c_str(), g_currentCategory.c_str() );
                 sep = ", ";
                 doneAnything = TRUE;
+                if( g_currentCategory == "AesCbc" )
+                {
+                    testAesCbcBoundaries( pBlockCipherMultiImp.get() );
+                }
             }
         }
 
