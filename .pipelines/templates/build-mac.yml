@@ -27,7 +27,7 @@ jobs:
     type: linux
     isCustom: true
     name: Azure Pipelines
-    vmImage: 'macOS-14'
+    vmImage: 'macos-15'
 
   variables:
     ob_outputDirectory: $(Build.SourcesDirectory)/bin
