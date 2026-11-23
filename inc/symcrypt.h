@@ -9675,7 +9675,7 @@ VOID
 SYMCRYPT_CALL
 SymCryptXmssSelftest(void);
 //
-//  FIPS self-test for signature verification
+//  FIPS self-test for XMSS signature verification
 //
 
 //========================================================================

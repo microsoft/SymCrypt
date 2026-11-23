@@ -1842,9 +1842,14 @@ SymCryptXmssVerify(
     _In_reads_bytes_( cbSignature ) PCBYTE              pbSignature,
                                     SIZE_T              cbSignature )
 {
-    SYMCRYPT_RUN_SELFTEST_ONCE(
-        SymCryptXmssSelftest,
-        SYMCRYPT_SELFTEST_ALGORITHM_XMSS);
+    SYMCRYPT_CHECK_MAGIC(pKey);
+
+    if (pKey->params.nLayers == 1)
+    {
+        SYMCRYPT_RUN_SELFTEST_ONCE(
+            SymCryptXmssSelftest,
+            SYMCRYPT_SELFTEST_ALGORITHM_XMSS);
+    }
 
     return SymCryptXmssVerifyInternal(
         pKey,
