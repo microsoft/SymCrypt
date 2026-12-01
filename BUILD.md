@@ -98,6 +98,10 @@ bypassing the Python helper script, you can run `msbuild /p:Platform=<platform> 
 Note that Python is still required for translating SymCryptAsm. The output directory for MSBuild is always `build\bin`,
 and all compiled outputs are placed in this directory.
 
+Windows static libraries are initially produced as `/GL` objects for whole-program optimization and have an
+`_ltcg` suffix. Before packaging, `link /cvtcil` converts these optimized libraries to native-only static libraries
+with the usual unsuffixed names for consumers that do not use LTCG.
+
 ## Building for Linux
 
 SymCrypt requires the following tools to build on Linux:

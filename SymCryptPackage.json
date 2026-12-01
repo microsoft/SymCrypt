@@ -108,8 +108,8 @@
         "platform" : "win32"
     },
     {
-        "source" : "${BIN_DIR}/lib/symcrypt_static_NoCIL.lib",
-        "dest" : "lib/symcrypt_static_NoCIL.lib",
+        "source" : "${BIN_DIR}/lib/symcrypt_static_ltcg.lib",
+        "dest" : "lib/symcrypt_static_ltcg.lib",
         "platform" : "win32"
     },
     {
@@ -120,8 +120,8 @@
         "symcrust" : true
     },
     {
-        "source" : "${BIN_DIR}/lib/symcrust_static_um_NoCIL.lib",
-        "dest" : "lib/symcrust_static_um_NoCIL.lib",
+        "source" : "${BIN_DIR}/lib/symcrust_static_um_ltcg.lib",
+        "dest" : "lib/symcrust_static_um_ltcg.lib",
         "platform" : "win32",
         "arch" : "amd64",
         "symcrust" : true
@@ -134,8 +134,8 @@
         "symcrust" : true
     },
     {
-        "source" : "${BIN_DIR}/lib/symcrust_static_km_NoCIL.lib",
-        "dest" : "lib/symcrust_static_km_NoCIL.lib",
+        "source" : "${BIN_DIR}/lib/symcrust_static_km_ltcg.lib",
+        "dest" : "lib/symcrust_static_km_ltcg.lib",
         "platform" : "win32",
         "arch" : "amd64",
         "symcrust" : true
@@ -146,8 +146,8 @@
         "platform" : "win32"
     },
     {
-        "source" : "${BIN_DIR}/lib/symcrypt_plus_NoCIL.lib",
-        "dest" : "lib/symcrypt_plus_NoCIL.lib",
+        "source" : "${BIN_DIR}/lib/symcrypt_plus_ltcg.lib",
+        "dest" : "lib/symcrypt_plus_ltcg.lib",
         "platform" : "win32"
     },
     {
@@ -157,8 +157,8 @@
         "arch" : "amd64,arm64"
     },
     {
-        "source" : "${BIN_DIR}/lib/symcrypt_plus_km_NoCIL.lib",
-        "dest" : "lib/symcrypt_plus_km_NoCIL.lib",
+        "source" : "${BIN_DIR}/lib/symcrypt_plus_km_ltcg.lib",
+        "dest" : "lib/symcrypt_plus_km_ltcg.lib",
         "platform" : "win32",
         "arch" : "amd64,arm64"
     },

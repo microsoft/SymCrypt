@@ -19,7 +19,7 @@
       <Project>{7c3bd5d2-7213-4cfa-b6cb-eb41623601bc}</Project>
     </ProjectReference>
     <!-- Use Rust KM lib when building with Rust -->
-    <ProjectReference Include="..\..\lib\symcrypt_static_rust_km.vcxproj" Condition="'$(BuildSymCrust)'=='true'">
+    <ProjectReference Include="..\..\lib\symcrust_static_km.vcxproj" Condition="'$(BuildSymCrust)'=='true'">
       <Project>{6fab3a2e-d75a-4ad3-8f16-49c64c0989f9}</Project>
     </ProjectReference>
     <ProjectReference Include="..\lib\symcryptunittest_lib.vcxproj">

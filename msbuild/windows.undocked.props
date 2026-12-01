@@ -128,8 +128,6 @@
     <UseDebugLibraries Condition="'$(Configuration)'=='Release'">false</UseDebugLibraries>
     <SignMode>Off</SignMode>
     <EnableInf2cat>false</EnableInf2cat>
-    <SpectreMitigation>Spectre</SpectreMitigation>
-    <Driver_SpectreMitigation>Spectre</Driver_SpectreMitigation>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ResourceCompile>
@@ -209,8 +207,6 @@
         /d2DeepThoughtInliner-
         /d2FH4
         /d2guardehcont
-        /d2guardspecanalysismode:v1_0
-        /d2guardspecmode2
         /d2guardxfg
         /d2Qvec-mathlib-
         /d2Qvec-sse2only
@@ -245,9 +241,6 @@
         /d2:-FH4
         /d2:-guard4
         /d2:-guardcfgfuncptr
-        /d2:-guardspecanalysismode:v1_0
-        /d2:-guardspecload
-        /d2:-guardspecmode2
         /d2:-nocfgrngchk
         /d2:-SpecDevirt-
         /d2:-TypeProp-

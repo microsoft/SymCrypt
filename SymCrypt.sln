@@ -3,18 +3,18 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.4.33213.308
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "symcrypt_static.lib", "lib\symcrypt_static.vcxproj", "{7C3BD5D2-7213-4CFA-B6CB-EB41623601BC}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "symcrypt_static_ltcg.lib", "lib\symcrypt_static.vcxproj", "{7C3BD5D2-7213-4CFA-B6CB-EB41623601BC}"
 	ProjectSection(ProjectDependencies) = postProject
 		{39328c3a-f2e5-4884-ba57-33722282c86a} = {39328c3a-f2e5-4884-ba57-33722282c86a}
 		{3e58c852-1346-4f53-b555-15ebb2bad7cb} = {3e58c852-1346-4f53-b555-15ebb2bad7cb}
 	EndProjectSection
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "symcrypt_plus.lib", "lib_plus\symcrypt_plus.vcxproj", "{28EF1379-FE63-4CC2-AD53-05E9A809AABE}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "symcrypt_plus_ltcg.lib", "lib_plus\symcrypt_plus.vcxproj", "{28EF1379-FE63-4CC2-AD53-05E9A809AABE}"
 	ProjectSection(ProjectDependencies) = postProject
 		{7C3BD5D2-7213-4CFA-B6CB-EB41623601BC} = {7C3BD5D2-7213-4CFA-B6CB-EB41623601BC}
 	EndProjectSection
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "symcrypt_plus_km.lib", "lib_plus\symcrypt_plus_km.vcxproj", "{A1252B99-DD76-4742-B171-52A20079C3E0}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "symcrypt_plus_km_ltcg.lib", "lib_plus\symcrypt_plus_km.vcxproj", "{A1252B99-DD76-4742-B171-52A20079C3E0}"
 	ProjectSection(ProjectDependencies) = postProject
 		{7C3BD5D2-7213-4CFA-B6CB-EB41623601BC} = {7C3BD5D2-7213-4CFA-B6CB-EB41623601BC}
 	EndProjectSection
@@ -70,12 +70,12 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "symcrypt_static_c_other.lib
 		{39328c3a-f2e5-4884-ba57-33722282c86a} = {39328c3a-f2e5-4884-ba57-33722282c86a}
 	EndProjectSection
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "symcrypt_static_rust_um.lib", "lib\symcrypt_static_rust_um.vcxproj", "{c68bef36-1fc4-4545-864b-a2e9080ba196}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "symcrust_static_um_ltcg.lib", "lib\symcrust_static_um.vcxproj", "{c68bef36-1fc4-4545-864b-a2e9080ba196}"
 	ProjectSection(ProjectDependencies) = postProject
 		{39328c3a-f2e5-4884-ba57-33722282c86a} = {39328c3a-f2e5-4884-ba57-33722282c86a}
 	EndProjectSection
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "symcrypt_static_rust_km.lib", "lib\symcrypt_static_rust_km.vcxproj", "{6fab3a2e-d75a-4ad3-8f16-49c64c0989f9}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "symcrust_static_km_ltcg.lib", "lib\symcrust_static_km.vcxproj", "{6fab3a2e-d75a-4ad3-8f16-49c64c0989f9}"
 	ProjectSection(ProjectDependencies) = postProject
 		{39328c3a-f2e5-4884-ba57-33722282c86a} = {39328c3a-f2e5-4884-ba57-33722282c86a}
 	EndProjectSection
@@ -117,7 +117,7 @@ Global
 		{7C3BD5D2-7213-4CFA-B6CB-EB41623601BC}.Release|x86.ActiveCfg = Release|Win32
 		{7C3BD5D2-7213-4CFA-B6CB-EB41623601BC}.Release|x86.Build.0 = Release|Win32
 
-		# symcrypt_plus.lib
+		# symcrypt_plus_ltcg.lib
 		{28EF1379-FE63-4CC2-AD53-05E9A809AABE}.Debug|ARM64.ActiveCfg = Debug|ARM64
 		{28EF1379-FE63-4CC2-AD53-05E9A809AABE}.Debug|ARM64.Build.0 = Debug|ARM64
 
@@ -142,7 +142,7 @@ Global
 		{28EF1379-FE63-4CC2-AD53-05E9A809AABE}.Release|x86.ActiveCfg = Release|Win32
 		{28EF1379-FE63-4CC2-AD53-05E9A809AABE}.Release|x86.Build.0 = Release|Win32
 
-		# symcrypt_plus_km.lib (kernel-mode objects; x64 and ARM64 only)
+		# symcrypt_plus_km_ltcg.lib (kernel-mode objects; x64 and ARM64 only)
 		{A1252B99-DD76-4742-B171-52A20079C3E0}.Debug|ARM64.ActiveCfg = Debug|ARM64
 		{A1252B99-DD76-4742-B171-52A20079C3E0}.Debug|ARM64.Build.0 = Debug|ARM64
 		{A1252B99-DD76-4742-B171-52A20079C3E0}.Debug|x64.ActiveCfg = Debug|x64

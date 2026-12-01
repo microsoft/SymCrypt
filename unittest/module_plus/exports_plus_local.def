@@ -8,7 +8,7 @@ EXPORTS
     ; Locally-defined
     SymCryptModuleInit
 
-    ; Statically linked from symcrypt_plus.lib
+    ; Statically linked from symcrypt_plus_ltcg.lib
     SymCryptHpkeCheckCiphersuite
     SymCryptHpkekeyAllocate
     SymCryptHpkekeyFree

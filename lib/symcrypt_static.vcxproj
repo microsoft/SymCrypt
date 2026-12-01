@@ -6,7 +6,7 @@
     <TargetFrameworkVersion>v4.5</TargetFrameworkVersion>
     <MinimumVisualStudioVersion>12.0</MinimumVisualStudioVersion>
     <UseInternalMSUniCrtPackage>true</UseInternalMSUniCrtPackage>
-    <TargetName>symcrypt_static</TargetName>
+    <TargetName>symcrypt_static_ltcg</TargetName>
     <UndockedType>lib</UndockedType>
     <UndockedDir>$(SolutionDir)msbuild\</UndockedDir>
     <UndockedOut>$(SolutionDir)</UndockedOut>
@@ -28,15 +28,16 @@
     <CCoreLib>$(OutDir)symcrypt_static_c_core$(TargetExt)</CCoreLib>
     <COtherLib>$(OutDir)symcrypt_static_c_other$(TargetExt)</COtherLib>
   </PropertyGroup>
-  <!-- Merge c_core + c_other into symcrypt_static.lib -->
+  <!-- Merge c_core + c_other into LTCG lib -->
   <Target Name="MergeLibraries" AfterTargets="Build">
-    <Message Importance="high" Text="Merging c_core + c_other into symcrypt_static.lib" />
+    <Message Importance="high" Text="Merging c_core + c_other into $(TargetPath)" />
     <Exec Condition="'$(Platform)'=='ARM64'" Command="lib.exe /machine:arm64x /OUT:$(TargetPath) $(CCoreLib) $(COtherLib)" />
     <Exec Condition="'$(Platform)'!='ARM64'" Command="lib.exe /OUT:$(TargetPath) $(CCoreLib) $(COtherLib)" />
   </Target>
   <Target Name="GenerateNoCIL" AfterTargets="MergeLibraries">
+    <!-- Convert the LTCG lib to native-only static lib for consumers that do not use LTCG -->
     <Message Importance="high" Text="Generating NoCIL library from $(TargetPath)" />
-    <Exec Command="link /cvtcil $(TargetPath) /out:$(TargetDir)$(TargetName)_NoCIL$(TargetExt)" />
+    <Exec Command="link /cvtcil $(TargetPath) /out:$(TargetDir)symcrypt_static$(TargetExt)" />
   </Target>
   <Target Name="GetDriverProjectAttributes" Returns="@(DriverProjectAttributes)" />
   <Target Name="GetPackageFiles" Returns="@(FullyQualifiedFilesToPackage)" />

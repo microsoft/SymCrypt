@@ -6,7 +6,7 @@
     <TargetFrameworkVersion>v4.5</TargetFrameworkVersion>
     <MinimumVisualStudioVersion>12.0</MinimumVisualStudioVersion>
     <UseInternalMSUniCrtPackage>true</UseInternalMSUniCrtPackage>
-    <TargetName>symcrypt_plus_km</TargetName>
+    <TargetName>symcrypt_plus_km_ltcg</TargetName>
     <UndockedType>lib</UndockedType>
     <UndockedDir>$(SolutionDir)msbuild\</UndockedDir>
     <UndockedOut>$(SolutionDir)</UndockedOut>
@@ -19,10 +19,10 @@
     <ClCompile>
       <AdditionalIncludeDirectories>$(ProjectDir);..\inc;..\inc\symcrypt_plus;..\lib;</AdditionalIncludeDirectories>
     </ClCompile>
-    <!-- Also Generate NoCIL static lib -->
+    <!-- Convert the LTCG lib to native-only static lib for consumers that do not use LTCG -->
     <CustomBuildStep>
-      <Command>link /cvtcil $(TargetPath) /out:$(TargetDir)$(TargetName)_NoCIL$(TargetExt)</Command>
-      <Outputs>$(TargetDir)$(TargetName)_NoCIL$(TargetExt)</Outputs>
+      <Command>link /cvtcil $(TargetPath) /out:$(TargetDir)symcrypt_plus_km$(TargetExt)</Command>
+      <Outputs>$(TargetDir)symcrypt_plus_km$(TargetExt)</Outputs>
       <Inputs>$(TargetPath)</Inputs>
     </CustomBuildStep>
   </ItemDefinitionGroup>

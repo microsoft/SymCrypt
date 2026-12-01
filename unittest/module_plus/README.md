@@ -7,7 +7,7 @@ models the production scenario where an application:
    Windows, `libsymcrypt.so` on POSIX). For tests, the Windows DLL is
    substituted with the test-mode `symcrypttestmodule.dll`; POSIX uses the
    real production `libsymcrypt.so` built under `modules/posix/...`.
-2. **Statically** links `symcrypt_plus.lib` / `libsymcrypt_plus.a` (which
+2. **Statically** links `symcrypt_plus_ltcg.lib` / `libsymcrypt_plus.a` (which
    today contains the HPKE implementation).
 
 The same `symcryptunittest` exe can then exercise HPKE against this module:
