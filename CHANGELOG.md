@@ -2,6 +2,8 @@
 New changes will be listed here as they are developed. The version number is determined
 prior to the creation of a new release, based on the changes contained in that release.
 
+# Version 103.13.1
+
 - FIPS updates for XMSS.
 - Add ZMM (AVX-512 VAES) implementation of AES-CBC decryption.
 - Fix post-quantum key cache leaks in performance tests.
@@ -9,6 +11,7 @@ prior to the creation of a new release, based on the changes contained in that r
 - Minor tweaks to HPKE SymCrypt_plus - build system, error code sanitization, documentation updates
 - Set Linux post-processed FIPS module permissions to `0755`.
 - Fix a stack buffer underwrite when XMSS custom parameters use hash outputs shorter than 8 bytes.
+- NuGet package renamed to `Microsoft.Native.Cryptography.SymCrypt.SymCrypt` for publishing on NuGet.org (was previously internal-only).
 
 # Version 103.13.0
 

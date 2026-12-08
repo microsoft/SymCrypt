@@ -3,7 +3,7 @@
 
   <!--
     This .targets file wires the SymCrypt headers and Windows DLL/LIB into MSBuild C++
-    projects that consume Microsoft.SymCrypt.
+    projects that consume Microsoft.Native.Cryptography.SymCrypt.SymCrypt.
 
     The Linux runtimes (runtimes/linux-x64/native/libsymcrypt.so and
     runtimes/linux-arm64/native/libsymcrypt.so) are intentionally not handled here:

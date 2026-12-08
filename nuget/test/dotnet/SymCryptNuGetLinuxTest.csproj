@@ -1,8 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    Layout-validation test for the Linux runtime assets in the Microsoft.SymCrypt
-    NuGet package. The CI pipeline runs `dotnet publish -r linux-x64` and
+    Layout-validation test for the Linux runtime assets in the
+    Microsoft.Native.Cryptography.SymCrypt.SymCrypt NuGet package.
+    The CI pipeline runs `dotnet publish -r linux-x64` and
     `-r linux-arm64` against this project on the Windows VM that just produced the
     .nupkg, and asserts libsymcrypt.so lands in the publish output for each RID.
 
@@ -20,7 +21,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.SymCrypt" Version="%NUGET_VERSION%" />
+    <PackageReference Include="Microsoft.Native.Cryptography.SymCrypt.SymCrypt" Version="%NUGET_VERSION%" />
   </ItemGroup>
 
 </Project>

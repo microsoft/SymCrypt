@@ -20,8 +20,7 @@ jobs:
     ver_minor: $[stageDependencies.Set_Version.set_version.outputs['verStep.VER_MINOR']]
     ver_patch: $[stageDependencies.Set_Version.set_version.outputs['verStep.VER_PATCH']]
     ver_hash: $[ substring(variables['Build.SourceVersion'], 0, 8) ]
-    lkg_branch: ${{ replace(replace(replace(parameters.lkgCompilerBranch, 'official/', ''), '/', '-'), '_', '-') }}
-    nuget_package_version: $(ver_major).$(ver_minor).$(ver_patch)-$(ver_hash)-$(Build.BuildId)-lkg-$(lkg_branch)
+    nuget_package_version: $(ver_major).$(ver_minor).$(ver_patch)-git$(ver_hash).$(Build.BuildId)
     ob_outputDirectory: $(Build.SourcesDirectory)/nuget
     ob_nugetPublishing_enabled: ${{ parameters.publish }}
     ob_nugetRepackOwnerServiceId: 'f182e443-d489-4b1d-83a9-fccded0b3325' # PlatformCrypto
@@ -157,9 +156,11 @@ jobs:
         $ErrorActionPreference = 'Stop'
         Add-Type -AssemblyName System.IO.Compression.FileSystem
 
-        $nupkg = Get-ChildItem -Path '$(ob_outputDirectory)' -Filter 'Microsoft.SymCrypt.*.nupkg' -File | Select-Object -First 1
+        $nupkg = Get-ChildItem -Path '$(ob_outputDirectory)' `
+            -Filter 'Microsoft.Native.Cryptography.SymCrypt.SymCrypt.*.nupkg' -File |
+            Select-Object -First 1
         if (-not $nupkg) {
-            throw "No Microsoft.SymCrypt.*.nupkg found under $(ob_outputDirectory)"
+            throw "No Microsoft.Native.Cryptography.SymCrypt.SymCrypt.*.nupkg found under $(ob_outputDirectory)"
         }
         Write-Host "Verifying $($nupkg.FullName)"
 
@@ -243,7 +244,7 @@ jobs:
 
         # Make the freshly-packed .nupkg discoverable via the test's Local feed
         # (nuget/test/dotnet/nuget.config has Local value=".").
-        Copy-Item -Path "$(ob_outputDirectory)/Microsoft.SymCrypt.*.nupkg" `
+        Copy-Item -Path "$(ob_outputDirectory)/Microsoft.Native.Cryptography.SymCrypt.SymCrypt.*.nupkg" `
                   -Destination "$(Build.SourcesDirectory)/nuget/test/dotnet/" -Force
 
   - task: UseDotNet@2

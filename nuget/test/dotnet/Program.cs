@@ -1,6 +1,6 @@
-// Layout-validation stub for the Microsoft.SymCrypt NuGet package's Linux runtime
-// assets. This program is *not* intended to execute -- it is only used as a target
-// for `dotnet publish -r linux-x64` and `-r linux-arm64` in the build pipeline to
+// Layout-validation stub for the Microsoft.Native.Cryptography.SymCrypt.SymCrypt
+// NuGet package's Linux runtime assets. This program is *not* intended to execute --
+// it is only used as a target for `dotnet publish -r linux-x64` and `-r linux-arm64` to
 // confirm that libsymcrypt.so is correctly placed in the publish output for each
 // Linux RID. The P/Invoke declaration below ensures the publish RID actually
 // requires the native asset; if SymCrypt's runtimes/<rid>/native/ layout breaks,

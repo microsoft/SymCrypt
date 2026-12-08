@@ -1,7 +1,8 @@
 # SymCrypt NuGet Package
 
-This directory contains the NuGet package configuration for SymCrypt. The package
-ships native binaries for both Windows and Azure Linux under the standard
+This directory contains the configuration for the
+`Microsoft.Native.Cryptography.SymCrypt.SymCrypt` NuGet package. The package ships
+native binaries for both Windows and Azure Linux under the standard
 `runtimes/<rid>/native/` layout.
 
 ## Building the NuGet Package
@@ -60,7 +61,8 @@ Minimal example:
     <RuntimeIdentifiers>linux-x64;linux-arm64</RuntimeIdentifiers>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.SymCrypt" Version="<SymCrypt Package Version>" />
+    <PackageReference Include="Microsoft.Native.Cryptography.SymCrypt.SymCrypt"
+                      Version="<SymCrypt Package Version>" />
   </ItemGroup>
 </Project>
 ```

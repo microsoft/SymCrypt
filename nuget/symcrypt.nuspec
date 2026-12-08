@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
   <metadata>
-    <id>Microsoft.SymCrypt</id>
+    <id>Microsoft.Native.Cryptography.SymCrypt.SymCrypt</id>
     <version>0.0.0</version> <!-- Should be overridden during package creation with version flag -->
     <title>SymCrypt</title>
     <authors>Microsoft Corporation</authors>
@@ -17,7 +17,7 @@
     <tags>symcrypt cryptography crypto native windows linux microsoft security</tags>
     <dependencies>
       <!-- "native0.0" makes this package consumable from C++ vcxproj via the
-           build\native\Microsoft.SymCrypt.targets file. "netstandard2.0" + the
+           build\native\<packageId>.targets file. "netstandard2.0" + the
            empty lib\netstandard2.0\_._ placeholder file below makes the package
            consumable from managed .NET projects (SDK-style PackageReference), so
            callers can resolve native runtime assets under runtimes\<rid>\native\
@@ -45,7 +45,7 @@
     <file src="..\pkg\win-x64\inc\symcrypt_internal_shared.inc" target="lib\native\include\" />
     
     <!-- Build targets -->
-    <file src="build\native\Microsoft.SymCrypt.targets" target="build\native\" />
+    <file src="build\native\Microsoft.Native.Cryptography.SymCrypt.SymCrypt.targets" target="build\native\" />
 
     <!-- Empty placeholder under lib\netstandard2.0\ to mark managed-TFM compatibility.
          This is the conventional pattern for native-only NuGet packages that ship

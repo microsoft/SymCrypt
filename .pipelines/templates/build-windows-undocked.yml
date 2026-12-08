@@ -98,11 +98,13 @@ jobs:
     ob_sdl_prefast_break: true
     ob_sdl_checkCompliantCompilerWarnings: true
     ob_sdl_codeSignValidation_excludes: -|**\*.sys # Signing is not supported for KM drivers
-    # https://eng.ms/docs/cloud-ai-platform/azure-edge-platform-aep/aep-engineering-systems/productivity-and-experiences/onebranch-windows-undocked/onebranch-windows-undocked/test/onebranchwindowsundocked
     ob_NativeCompiler_enabled: ${{ parameters.nativeCompiler }}
     ob_NativeCompiler_TaskVerbosity: 'Detailed'
-    ob_NativeCompiler_UseOSBranchVersion: true
-    ob_NativeCompiler_TargetOsBranch: ${{ parameters.lkgCompilerBranch }}
+    ob_NativeCompiler_UseOSBranchVersion: false # Workaround for 66065732
+    # ob_NativeCompiler_TargetOsBranch: ${{ parameters.lkgCompilerBranch }}
+    ob_NativeCompiler_VersionMismatchAction: 'Warning' 
+    ob_NativeCompiler_PackageName: 'DevDiv.Release.MSVC.VCTools'
+    ob_NativeCompiler_PackageVersion: '14.51.36261-stable.2026091701+msvc15357378.vs15386846'
     ob_NativeCompiler_UcrtPlatform: $(ob_build_platform_win)
     # Default empty for non-symcrust builds
     symcrypt_symcrust_prop: ''
