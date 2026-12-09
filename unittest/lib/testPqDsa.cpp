@@ -1539,6 +1539,43 @@ testMlDsaRandom()
 }
 
 VOID
+testMlDsa87Artifact()
+{
+    const BYTE message[] = "SymCrypt ML-DSA-87 conformance test";
+    BYTE publicKey[SYMCRYPT_MLDSA_PUBLIC_KEY_SIZE_MLDSA87];
+    BYTE signature[SYMCRYPT_MLDSA_SIGNATURE_SIZE_MLDSA87];
+    PSYMCRYPT_MLDSAKEY key = SymCryptMlDsakeyAllocate( SYMCRYPT_MLDSA_PARAMS_MLDSA87 );
+    PSYMCRYPT_MLDSAKEY publicOnly = SymCryptMlDsakeyAllocate( SYMCRYPT_MLDSA_PARAMS_MLDSA87 );
+
+    CHECK( key != nullptr && publicOnly != nullptr, "Failed to allocate ML-DSA-87 keys" );
+    CHECK( SymCryptMlDsakeyGenerate( key, 0 ) == SYMCRYPT_NO_ERROR, "Failed to generate key" );
+    CHECK( SymCryptMlDsakeyGetValue( key, publicKey, sizeof( publicKey ),
+        SYMCRYPT_MLDSAKEY_FORMAT_PUBLIC_KEY, 0 ) == SYMCRYPT_NO_ERROR, "Failed to export public key" );
+    CHECK( SymCryptMlDsaSign( key, message, sizeof( message ) - 1, nullptr, 0, 0,
+        signature, sizeof( signature ) ) == SYMCRYPT_NO_ERROR, "Failed to sign message" );
+    CHECK( SymCryptMlDsakeySetValue( publicKey, sizeof( publicKey ),
+        SYMCRYPT_MLDSAKEY_FORMAT_PUBLIC_KEY, 0, publicOnly ) == SYMCRYPT_NO_ERROR,
+        "Failed to import public key" );
+    CHECK( SymCryptMlDsaVerify( publicOnly, message, sizeof( message ) - 1, nullptr, 0,
+        signature, sizeof( signature ), 0 ) == SYMCRYPT_NO_ERROR, "Failed to verify signature" );
+
+    iprint( "\nML-DSA-87 message (hex): " );
+    printHex( message, sizeof( message ) - 1 );
+    iprint( "\nML-DSA-87 public key (hex): " );
+    printHex( publicKey, sizeof( publicKey ) );
+    iprint( "\nML-DSA-87 signature (hex): " );
+    printHex( signature, sizeof( signature ) );
+    iprint( "\n" );
+
+    signature[0] ^= 1;
+    CHECK( SymCryptMlDsaVerify( publicOnly, message, sizeof( message ) - 1, nullptr, 0,
+        signature, sizeof( signature ), 0 ) == SYMCRYPT_SIGNATURE_VERIFICATION_FAILURE,
+        "Tampered signature verified successfully" );
+    SymCryptMlDsakeyFree( publicOnly );
+    SymCryptMlDsakeyFree( key );
+}
+
+VOID
 testMlDsaNegative()
 {
     SYMCRYPT_ERROR scError = SYMCRYPT_NO_ERROR;
@@ -2133,6 +2170,7 @@ testPqDsaMlDsa()
     testMlDsaMatrixVectorArithmetic();
 
     iprint( "    ML-DSA\n" );
+    testMlDsa87Artifact();
     testMlDsaRandom();
     testMlDsaNegative();
     testMlDsaKats();
